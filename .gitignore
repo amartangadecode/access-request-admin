@@ -1,0 +1,9 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.env*.local
+# Personal notes + original assignment bundle; not part of the submission
+requirement/
+storybook-static/
