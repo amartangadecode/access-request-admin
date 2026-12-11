@@ -1,0 +1,76 @@
+/*
+ * The only global element styles in core. Loaded once by the app (and
+ * Storybook) through styles.css; component modules never style elements globally.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg-canvas);
+  color: var(--color-text);
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-normal);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+/* One focus style for every interactive element, keyboard-only. */
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/*
+ * Thin, token-colored scrollbars everywhere (page, table overflow, panels).
+ * scrollbar-width is not inherited, so it goes on every element; the color
+ * is. Browsers without the standard properties (older Safari) get the
+ * WebKit pseudo-elements instead.
+ */
+* {
+  scrollbar-width: thin;
+}
+
+:root {
+  scrollbar-color: var(--color-scrollbar-thumb) transparent;
+}
+
+@supports not (scrollbar-width: thin) {
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: var(--radius-full);
+    background: var(--color-scrollbar-thumb) padding-box;
+
+    &:hover {
+      background-color: var(--color-scrollbar-thumb-hover);
+    }
+  }
+}

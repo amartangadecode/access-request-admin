@@ -1,0 +1,17 @@
+/*
+ * Entry stylesheet: `import '@ara/core/styles.css'` once at the app root.
+ *
+ * Cascade layer order is declared before anything loads. CSS arrives on
+ * demand with lazy chunks, so source order is unpredictable; layers make the
+ * cascade independent of load order. App styles always beat core styles.
+ */
+@layer reset, tokens, core, app;
+
+@import './tokens/palette.css' layer(tokens);
+@import './tokens/colors.css' layer(tokens);
+@import './tokens/spacing.css' layer(tokens);
+@import './tokens/typography.css' layer(tokens);
+@import './tokens/shape.css' layer(tokens);
+@import './tokens/layers.css' layer(tokens);
+@import './tokens/motion.css' layer(tokens);
+@import './reset.css' layer(reset);

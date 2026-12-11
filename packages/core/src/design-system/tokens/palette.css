@@ -1,0 +1,41 @@
+/*
+ * Primitive palette. Raw values only, never referenced by components;
+ * components use the semantic roles in colors.css.
+ * Only the steps the semantic roles actually need are defined.
+ */
+:root {
+  --palette-gray-0: #ffffff;
+  --palette-gray-50: #f9fafb;
+  --palette-gray-100: #f3f4f6;
+  --palette-gray-200: #e5e7eb;
+  --palette-gray-400: #9ca3af;
+  --palette-gray-500: #6b7280;
+  --palette-gray-600: #4b5563;
+  --palette-gray-700: #374151;
+  --palette-gray-800: #1f2937;
+  --palette-gray-900: #111827;
+  --palette-gray-950: #030712;
+
+  --palette-blue-100: #dbeafe;
+  --palette-blue-300: #93c5fd;
+  --palette-blue-400: #60a5fa;
+  --palette-blue-600: #2563eb;
+  --palette-blue-700: #1d4ed8;
+  --palette-blue-800: #1e40af;
+  --palette-blue-900: #1e3a8a;
+
+  --palette-green-100: #dcfce7;
+  --palette-green-300: #86efac;
+  --palette-green-800: #166534;
+  --palette-green-900: #14532d;
+
+  --palette-red-100: #fee2e2;
+  --palette-red-300: #fca5a5;
+  --palette-red-800: #991b1b;
+  --palette-red-900: #7f1d1d;
+
+  --palette-amber-100: #fef3c7;
+  --palette-amber-300: #fcd34d;
+  --palette-amber-800: #92400e;
+  --palette-amber-900: #78350f;
+}

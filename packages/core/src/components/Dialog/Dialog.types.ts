@@ -1,0 +1,16 @@
+import type { ReactNode } from 'react';
+
+export interface DialogProps {
+  open: boolean;
+  /** Called on Esc, backdrop click or the close button (when dismissible). */
+  onClose: () => void;
+  title: ReactNode;
+  description?: ReactNode;
+  children?: ReactNode;
+  /** Actions row, e.g. Cancel / Submit. */
+  footer?: ReactNode;
+  /** Accessible name of the × button. */
+  closeLabel: string;
+  /** false while something must not be interrupted (e.g. a submit in flight). Default true. */
+  dismissible?: boolean;
+}

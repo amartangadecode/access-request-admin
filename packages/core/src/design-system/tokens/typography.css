@@ -1,0 +1,23 @@
+/*
+ * Type scale. Sizes in rem to respect the user's font-size preference;
+ * line heights unitless so they scale with each element's own size.
+ * Fixed steps, not fluid: data tables should not change size with the viewport.
+ */
+:root {
+  --font-family-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+
+  --font-size-xs: 0.75rem; /* 12px  meta: timestamps, IDs */
+  --font-size-sm: 0.875rem; /* 14px  table cells, labels */
+  --font-size-md: 1rem; /* 16px  body copy, justifications */
+  --font-size-lg: 1.125rem; /* 18px  section headings */
+  --font-size-xl: 1.25rem; /* 20px  panel title */
+  --font-size-2xl: 1.5rem; /* 24px  page title */
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --line-height-tight: 1.25; /* headings, table cells */
+  --line-height-normal: 1.5; /* prose */
+}

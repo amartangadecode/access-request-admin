@@ -1,0 +1,20 @@
+@layer core {
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-full);
+    background: var(--color-info-bg);
+    color: var(--color-info-fg);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1;
+
+    &[data-size='sm'] {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+}

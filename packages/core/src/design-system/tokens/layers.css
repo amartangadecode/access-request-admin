@@ -1,0 +1,8 @@
+/* Stacking order. One scale so a popover can never end up under the header. */
+:root {
+  --z-header: 10;
+  --z-dropdown: 20;
+  --z-overlay: 30;
+  --z-dialog: 40;
+  --z-toast: 50;
+}

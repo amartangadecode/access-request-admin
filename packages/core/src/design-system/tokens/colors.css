@@ -1,0 +1,59 @@
+/*
+ * Semantic color roles: the only color tokens components may use.
+ *
+ * Each role is declared once with light-dark(light, dark). The active scheme
+ * follows the OS by default and can be forced with <html data-theme="light|dark">.
+ * Every text/background pair meets WCAG AA (4.5:1 text, 3:1 UI borders) in
+ * both schemes.
+ *
+ * Status tones are generic (success/danger/warning/info/neutral); apps map
+ * their own states onto them. Color is never the only signal: pair it with text.
+ */
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+:root {
+  /* Surfaces */
+  --color-bg-canvas: light-dark(var(--palette-gray-50), var(--palette-gray-950));
+  --color-bg-surface: light-dark(var(--palette-gray-0), var(--palette-gray-900));
+  --color-bg-subtle: light-dark(var(--palette-gray-100), var(--palette-gray-800)); /* headers, hover */
+  --color-bg-selected: light-dark(var(--palette-blue-100), var(--palette-blue-900)); /* active row */
+  --color-overlay: light-dark(rgb(3 7 18 / 0.5), rgb(3 7 18 / 0.7)); /* dialog backdrop */
+
+  /* Borders */
+  --color-border: light-dark(var(--palette-gray-200), var(--palette-gray-700)); /* dividers */
+  --color-border-strong: light-dark(var(--palette-gray-500), var(--palette-gray-500)); /* inputs: 3:1 */
+
+  /* Text */
+  --color-text: light-dark(var(--palette-gray-900), var(--palette-gray-50));
+  --color-text-muted: light-dark(var(--palette-gray-600), var(--palette-gray-400));
+
+  /* Accent: primary actions, links, focus */
+  --color-accent: light-dark(var(--palette-blue-600), var(--palette-blue-400));
+  --color-accent-hover: light-dark(var(--palette-blue-700), var(--palette-blue-300));
+  --color-on-accent: light-dark(var(--palette-gray-0), var(--palette-gray-950));
+  --color-focus-ring: var(--color-accent);
+
+  /* Scrollbars: at least 3:1 against canvas and surface (UI component contrast), stronger on hover */
+  --color-scrollbar-thumb: light-dark(var(--palette-gray-500), var(--palette-gray-500));
+  --color-scrollbar-thumb-hover: light-dark(var(--palette-gray-600), var(--palette-gray-400));
+
+  /* Status tones: -bg for badges/alerts, -fg for text on -bg or on surface */
+  --color-success-bg: light-dark(var(--palette-green-100), var(--palette-green-900));
+  --color-success-fg: light-dark(var(--palette-green-800), var(--palette-green-300));
+  --color-danger-bg: light-dark(var(--palette-red-100), var(--palette-red-900));
+  --color-danger-fg: light-dark(var(--palette-red-800), var(--palette-red-300));
+  --color-warning-bg: light-dark(var(--palette-amber-100), var(--palette-amber-900));
+  --color-warning-fg: light-dark(var(--palette-amber-800), var(--palette-amber-300));
+  --color-info-bg: light-dark(var(--palette-blue-100), var(--palette-blue-900));
+  --color-info-fg: light-dark(var(--palette-blue-800), var(--palette-blue-300));
+  --color-neutral-bg: light-dark(var(--palette-gray-100), var(--palette-gray-800));
+  --color-neutral-fg: light-dark(var(--palette-gray-700), var(--palette-gray-200));
+}

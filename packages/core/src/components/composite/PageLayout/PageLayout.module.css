@@ -1,0 +1,61 @@
+@layer core {
+  /*
+   * --page-header-height: how much the sticky header covers at the top
+   * (0 without a header). Sticky elements inside main offset by it.
+   */
+  .root {
+    --page-header-height: 0px;
+
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    background: var(--color-bg-canvas);
+
+    &[data-has-header] {
+      --page-header-height: var(--size-header);
+    }
+  }
+
+  /* Off-screen until focused, then pinned over the header. */
+  .skipLink {
+    position: absolute;
+    top: var(--space-2);
+    inset-inline-start: var(--space-2);
+    z-index: calc(var(--z-header) + 1);
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-md);
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-weight: var(--font-weight-semibold);
+    text-decoration: none;
+    transform: translateY(-200%);
+
+    &:focus {
+      transform: none;
+    }
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Stays in view while main scrolls; as wide as its content (e.g. a rail or a full SideNav). */
+  .sidebar {
+    position: sticky;
+    top: var(--page-header-height);
+    flex-shrink: 0;
+    height: calc(100dvh - var(--page-header-height));
+  }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+
+    /* Focused programmatically by the skip link; not an interactive control. */
+    &:focus {
+      outline: none;
+    }
+  }
+}

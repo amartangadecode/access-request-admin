@@ -1,0 +1,84 @@
+@layer core {
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3) var(--space-4);
+  }
+
+  .filter {
+    flex: 1 1 32rem;
+  }
+
+  .toolbarEnd {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--size-control);
+  }
+
+  /* Spinner and count share a fixed slot: nothing moves when loading starts or ends. */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-variant-numeric: tabular-nums;
+    /* Reserved width: the count appearing or changing never resizes the filters. */
+    justify-content: flex-end;
+    min-width: 8rem;
+  }
+
+  .spinnerSlot[data-hidden] {
+    visibility: hidden;
+  }
+
+  /* Previous rows stay visible but dimmed while the next page loads. */
+  .body {
+    transition: opacity var(--duration-normal) var(--easing-standard);
+
+    /* Only stale rows dim; first-load skeletons stay at full strength. */
+    &[aria-busy='true'][data-stale] {
+      opacity: 0.55;
+    }
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-12) var(--space-6);
+    border: var(--border-width) solid var(--color-border);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-md) var(--radius-md);
+    background: var(--color-bg-surface);
+    text-align: center;
+  }
+
+  .panelTitle {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .panelText {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  .panel[data-tone='danger'] .panelTitle {
+    color: var(--color-danger-fg);
+  }
+
+  .panelAction {
+    margin-top: var(--space-2);
+  }
+}

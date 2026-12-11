@@ -1,0 +1,16 @@
+@layer core {
+  .root {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--space-3);
+  }
+
+  .search {
+    flex: 1 1 16rem;
+  }
+
+  .select {
+    flex: 0 1 12rem;
+  }
+}
