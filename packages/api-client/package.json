@@ -1,0 +1,16 @@
+{
+  "name": "@ara/api-client",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/core/index.ts",
+    "./access-requests": "./src/access-requests/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@ara/contracts": "*",
+    "openapi-fetch": "^0.17.0"
+  }
+}
