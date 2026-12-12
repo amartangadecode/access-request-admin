@@ -1,144 +1,313 @@
-import { Badge } from '@ara/core/Badge';
-import type { AccessRequest } from '@ara/contracts/access-requests';
-import { URGENCY_LABEL, dueUrgency } from '../dueUrgency';
+import { ERROR_CODE, isAccessRequestsError, type AccessRequest } from '@ping/api-client/access-requests';
+import { LIST_STATUS } from '@ping/core/composite/QueryTable';
+import { EMPTY, formatDate, formatDateTime, humanize, orEmpty } from '@ping/core/format';
+import { Avatar } from '@ping/core/primitives/Avatar';
+import { Badge } from '@ping/core/primitives/Badge';
+import { Button } from '@ping/core/primitives/Button';
+import { Spinner } from '@ping/core/primitives/Spinner';
+import { useId, type ReactNode } from 'react';
 import {
-  EMPTY,
-  formatDate,
-  formatDateTime,
-  humanize,
-  orEmpty,
+  historyEventLabel,
   priorityLabel,
   priorityTone,
+  requestUrgency,
   riskFlagDescription,
   riskFlagLabel,
   riskFlagTone,
   statusLabel,
   statusTone,
   typeLabel,
-} from '../labels';
+  URGENCY_LABEL,
+  URGENCY_TONE,
+} from '../shared/mappers';
+import type { RequestHandle } from './api';
+import { ActivityIcon, CalendarIcon, ClockIcon, ManagerIcon, NoteIcon, PersonIcon, PriorityIcon, ShieldIcon, StatusIcon } from './icons';
 import styles from './RequestDetail.module.css';
 
-interface RequestDetailProps {
-  request: AccessRequest;
-  now: Date;
-  /** Heading level for sections, so the content fits any container (panel, page, modal). */
-  headingLevel?: 2 | 3;
+/*
+ * One request's detail, shared by the drawer and the full page:
+ * - RequestContent: loading, error and not-found, then the detail
+ * - layout "stacked" (drawer): everything in one column
+ * - layout "split" (page): title and actions on top, narrative left, properties right
+ * The parts below are private, so the two screens can't arrange them differently.
+ */
+
+type HeadingLevel = 1 | 2 | 3 | 4;
+type Layout = 'stacked' | 'split';
+
+/** Focuses the page title when it mounts (a stable ref callback runs only on mount). */
+const focusOnMount = (element: HTMLElement | null) => element?.focus();
+
+/** One property row: decorative icon + label, then the value. */
+function Prop({ icon, label, children }: { icon: ReactNode; label: string; children: ReactNode }) {
+  return (
+    <>
+      <dt>
+        <span className={styles.icon} aria-hidden="true">
+          {icon}
+        </span>
+        {label}
+      </dt>
+      <dd>{children}</dd>
+    </>
+  );
 }
 
-/**
- * Everything a reviewer needs to decide, as pure content: no fetching, no
- * actions, no layout. Every optional field has a visible fallback.
- */
-export function RequestDetail({ request, now, headingLevel = 3 }: RequestDetailProps) {
-  const H = `h${headingLevel}` as const;
-  const urgency = dueUrgency(request, now);
-  const flags = request.riskFlags ?? [];
-
+/** A narrative section: optional decorative icon, heading, content. */
+function Section({
+  title,
+  icon,
+  headingLevel,
+  children,
+}: {
+  title: string;
+  icon?: ReactNode;
+  headingLevel: HeadingLevel;
+  children: ReactNode;
+}) {
+  const Heading = `h${headingLevel}` as const;
   return (
-    <div className={styles.detail}>
-      <div className={styles.summary}>
-        <Badge tone={statusTone(request.status)}>{statusLabel(request.status)}</Badge>
-        <Badge tone={priorityTone(request.priority)}>{priorityLabel(request.priority)} priority</Badge>
-        <Badge>{typeLabel(request.type)}</Badge>
-        {urgency && <Badge tone={urgency === 'overdue' ? 'danger' : 'warning'}>{URGENCY_LABEL[urgency]}</Badge>}
-      </div>
-
-      <section className={styles.section}>
-        <H className={styles.sectionTitle}>Request</H>
-        <dl className={styles.fields}>
-          <dt>Requested</dt>
-          <dd>{formatDateTime(request.requestedAt)}</dd>
-          <dt>Due</dt>
-          <dd>{formatDate(request.dueDate)}</dd>
-        </dl>
-      </section>
-
-      <section className={styles.section}>
-        <H className={styles.sectionTitle}>Requester</H>
-        <dl className={styles.fields}>
-          <dt>Name</dt>
-          <dd>{orEmpty(request.requester.name)}</dd>
-          <dt>Department</dt>
-          <dd>{orEmpty(request.requester.department)}</dd>
-          <dt>Manager</dt>
-          <dd>{orEmpty(request.requester.manager)}</dd>
-        </dl>
-      </section>
-
-      <section className={styles.section}>
-        <H className={styles.sectionTitle}>Resource</H>
-        <dl className={styles.fields}>
-          <dt>Name</dt>
-          <dd>{orEmpty(request.resource.name)}</dd>
-          <dt>System</dt>
-          <dd>{orEmpty(request.resource.system)}</dd>
-          <dt>Type</dt>
-          <dd>{request.resource.type ? humanize(request.resource.type) : EMPTY}</dd>
-        </dl>
-      </section>
-
-      <section className={styles.section}>
-        <H className={styles.sectionTitle}>Justification</H>
-        {request.requesterJustification?.trim() ? (
-          <p className={styles.prose}>{request.requesterJustification}</p>
-        ) : (
-          <p className={styles.muted}>No justification was given.</p>
+    <section className={styles.section}>
+      <Heading className={styles.sectionTitle}>
+        {icon && (
+          <span className={styles.icon} aria-hidden="true">
+            {icon}
+          </span>
         )}
-      </section>
+        {title}
+      </Heading>
+      {children}
+    </section>
+  );
+}
 
-      <section className={styles.section}>
-        <H className={styles.sectionTitle}>Risk</H>
+/** What is being requested: eyebrow, the resource name as title, its context underneath. */
+function Hero({ request, headingLevel, showId }: { request: AccessRequest; headingLevel: HeadingLevel; showId?: boolean }) {
+  const Title = `h${headingLevel}` as const;
+  const resourceContext = [request.resource.system, request.resource.type && humanize(request.resource.type)].filter(Boolean).join(' · ');
+  const pageTitle = headingLevel === 1;
+  return (
+    <header>
+      <p className={styles.eyebrow}>
+        {typeLabel(request.type)} request
+        {showId && (
+          <>
+            {' · '}
+            <span className={styles.id}>{request.requestId}</span>
+          </>
+        )}
+      </p>
+      <Title
+        className={`${styles.heroTitle} ${styles.title}`}
+        tabIndex={pageTitle ? -1 : undefined}
+        ref={pageTitle ? focusOnMount : undefined}
+      >
+        {orEmpty(request.resource.name)}
+      </Title>
+      <p className={styles.heroSub}>{resourceContext || EMPTY}</p>
+    </header>
+  );
+}
+
+/** Status, priority, dates, people and risk as an icon + label list. */
+function Properties({ request }: { request: AccessRequest }) {
+  const urgency = requestUrgency(request);
+  const flags = request.riskFlags ?? [];
+  return (
+    <dl className={styles.props}>
+      <Prop icon={<StatusIcon />} label="Status">
+        <Badge tone={statusTone(request.status)}>{statusLabel(request.status)}</Badge>
+      </Prop>
+      <Prop icon={<PriorityIcon />} label="Priority">
+        <Badge tone={priorityTone(request.priority)}>{priorityLabel(request.priority)}</Badge>
+      </Prop>
+      <Prop icon={<CalendarIcon />} label="Due date">
+        <span>{formatDate(request.dueDate)}</span>
+        {urgency && <Badge tone={URGENCY_TONE[urgency]}>{URGENCY_LABEL[urgency]}</Badge>}
+      </Prop>
+      <Prop icon={<ClockIcon />} label="Requested">
+        {formatDateTime(request.requestedAt)}
+      </Prop>
+      <Prop icon={<PersonIcon />} label="Requester">
+        <Avatar name={request.requester.name} size="sm" />
+        <span>{orEmpty(request.requester.name)}</span>
+        <span className={styles.muted}>{orEmpty(request.requester.department)}</span>
+      </Prop>
+      <Prop icon={<ManagerIcon />} label="Manager">
+        {orEmpty(request.requester.manager)}
+      </Prop>
+      <Prop icon={<ShieldIcon />} label="Risk">
         {flags.length === 0 ? (
-          <p className={styles.muted}>No risk flags.</p>
+          <span className={styles.muted}>No risk flags</span>
         ) : (
-          <ul className={styles.flags}>
+          flags.map((flag) => (
+            <Badge key={flag} tone={riskFlagTone(flag)}>
+              {riskFlagLabel(flag)}
+            </Badge>
+          ))
+        )}
+      </Prop>
+    </dl>
+  );
+}
+
+/** The narrative: risk details, the requester's justification, the decision record and the activity feed. */
+function Sections({ request, headingLevel }: { request: AccessRequest; headingLevel: HeadingLevel }) {
+  const flags = request.riskFlags ?? [];
+  return (
+    <>
+      {flags.length > 0 && (
+        <Section title="Risk details" icon={<ShieldIcon />} headingLevel={headingLevel}>
+          {request.sodConflict && (
+            <div className={styles.sod}>
+              Conflicts with <strong>{request.sodConflict.conflictsWith}</strong>. Policy: {request.sodConflict.policy}
+            </div>
+          )}
+          <ul className={styles.flagHelp}>
             {flags.map((flag) => (
-              <li key={flag} className={styles.flag}>
-                <Badge tone={riskFlagTone(flag)}>{riskFlagLabel(flag)}</Badge>
-                {riskFlagDescription(flag) && <span>{riskFlagDescription(flag)}</span>}
-                {flag === 'SOD_CONFLICT' && request.sodConflict && (
-                  <div className={styles.sod}>
-                    Conflicts with <strong>{request.sodConflict.conflictsWith}</strong>. Policy: {request.sodConflict.policy}
-                  </div>
-                )}
+              <li key={flag}>
+                <strong>{riskFlagLabel(flag)}:</strong> {riskFlagDescription(flag) ?? 'No description is available for this flag.'}
               </li>
             ))}
           </ul>
-        )}
-      </section>
-
-      {request.decision && (
-        <section className={styles.section}>
-          <H className={styles.sectionTitle}>Decision</H>
-          <dl className={styles.fields}>
-            <dt>Outcome</dt>
-            <dd>
-              <Badge tone={statusTone(request.decision.outcome)}>{statusLabel(request.decision.outcome)}</Badge>
-            </dd>
-            <dt>By</dt>
-            <dd>{orEmpty(request.decision.decidedBy)}</dd>
-            <dt>When</dt>
-            <dd>{formatDateTime(request.decision.decidedAt)}</dd>
-            <dt>Justification</dt>
-            <dd className={styles.prose}>{orEmpty(request.decision.justification)}</dd>
-          </dl>
-        </section>
+        </Section>
       )}
 
-      <section className={styles.section}>
-        <H className={styles.sectionTitle}>Audit trail</H>
-        <ol className={styles.timeline}>
+      <Section title="Justification" icon={<NoteIcon />} headingLevel={headingLevel}>
+        {request.requesterJustification?.trim() ? (
+          <p className={styles.note}>{request.requesterJustification}</p>
+        ) : (
+          <p className={`${styles.note} ${styles.noteEmpty}`}>No justification was given.</p>
+        )}
+      </Section>
+
+      {request.decision && (
+        <Section title="Decision" headingLevel={headingLevel}>
+          <div className={styles.decision} data-tone={statusTone(request.decision.outcome)}>
+            <p className={styles.decisionHead}>
+              {statusLabel(request.decision.outcome)} by {orEmpty(request.decision.decidedBy)} ·{' '}
+              {formatDateTime(request.decision.decidedAt)}
+            </p>
+            {request.decision.justification?.trim() && <p className={styles.quote}>{request.decision.justification}</p>}
+          </div>
+        </Section>
+      )}
+
+      <Section title="Activity" icon={<ActivityIcon />} headingLevel={headingLevel}>
+        <ol className={styles.feed}>
           {request.history.map((entry, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: history entries have no id and the list is append-only, so the index is stable.
             <li key={`${entry.at}-${index}`} className={styles.event}>
+              <Avatar name={entry.actor || '?'} size="sm" />
               <span>
-                <strong>{humanize(entry.event)}</strong> by {orEmpty(entry.actor)}
-                <br />
-                <span className={styles.muted}>{formatDateTime(entry.at)}</span>
+                <strong>{orEmpty(entry.actor)}</strong> {historyEventLabel(entry.event, request.decision?.outcome)}
               </span>
+              <time className={styles.eventTime} dateTime={entry.at}>
+                {formatDateTime(entry.at)}
+              </time>
             </li>
           ))}
         </ol>
-      </section>
+      </Section>
+    </>
+  );
+}
+
+/** The detail in one column: the drawer. */
+function StackedDetail({ request }: { request: AccessRequest }) {
+  return (
+    <div className={styles.detail}>
+      <Hero request={request} headingLevel={3} />
+      <Properties request={request} />
+      <Sections request={request} headingLevel={4} />
+    </div>
+  );
+}
+
+/** The detail as a page: narrative left, properties right (properties first when narrow). */
+function SplitDetail({ request }: { request: AccessRequest }) {
+  const asideTitleId = useId();
+  return (
+    <div className={styles.layout}>
+      <div className={styles.main}>
+        <Sections request={request} headingLevel={2} />
+      </div>
+      <aside className={styles.aside} aria-labelledby={asideTitleId}>
+        <h2 id={asideTitleId} className={styles.asideTitle}>
+          Details
+        </h2>
+        <Properties request={request} />
+      </aside>
+    </div>
+  );
+}
+
+/** Loading, or why the request couldn't be shown (with a retry when it might help). */
+function RequestStatus({ request }: { request: RequestHandle }) {
+  const { status, error } = request;
+  const notFound = isAccessRequestsError(error) && error.code === ERROR_CODE.NOT_FOUND;
+  if (status === LIST_STATUS.LOADING) {
+    return (
+      <div className={styles.loading}>
+        <Spinner label="Loading request" showLabel labelPosition="below" size="lg" />
+      </div>
+    );
+  }
+  return (
+    <div className={styles.center} role="alert">
+      <p>{notFound ? 'This request does not exist.' : 'The request could not be loaded.'}</p>
+      {!notFound && (
+        <Button variant="primary" onClick={() => void request.refetch()}>
+          Retry
+        </Button>
+      )}
+    </div>
+  );
+}
+
+interface RequestContentProps {
+  request: RequestHandle;
+  layout: Layout;
+  /** Split layout: shown before the record loads, as the page title. */
+  placeholderTitle?: string;
+  /** Split layout: next to the title (e.g. Approve / Deny). */
+  actions?: ReactNode;
+}
+
+/** A request's detail with its loading and error states, in the drawer's or the page's layout. */
+export function RequestContent({ request, layout, placeholderTitle, actions }: RequestContentProps) {
+  const { data, status } = request;
+  const body = data ? (
+    layout === 'split' ? (
+      <SplitDetail request={data} />
+    ) : (
+      <StackedDetail request={data} />
+    )
+  ) : (
+    <RequestStatus request={request} />
+  );
+
+  if (layout === 'stacked') {
+    return (
+      <div className={styles.root} aria-busy={status === LIST_STATUS.LOADING}>
+        {body}
+      </div>
+    );
+  }
+  return (
+    <div aria-busy={status === LIST_STATUS.LOADING}>
+      {/* Title and actions stay in view while the narrative scrolls. */}
+      <div className={styles.pageHeader}>
+        {data ? (
+          <Hero request={data} headingLevel={1} showId />
+        ) : (
+          <h1 tabIndex={-1} ref={focusOnMount} className={`${styles.title} ${styles.placeholderTitle}`}>
+            {placeholderTitle}
+          </h1>
+        )}
+        <div className={styles.actions}>{actions}</div>
+      </div>
+      {body}
     </div>
   );
 }

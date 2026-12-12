@@ -1,11 +1,15 @@
 {
-  "name": "@ara/core",
+  "name": "@ping/core",
   "private": true,
   "type": "module",
   "exports": {
     "./styles.css": "./src/design-system/index.css",
+    "./format": "./src/utils/format.ts",
+    "./date": "./src/utils/date.ts",
+    "./url": "./src/utils/url.ts",
     "./hooks": "./src/hooks/index.ts",
-    "./*": "./src/components/*/index.ts"
+    "./primitives/*": "./src/components/primitives/*/index.ts",
+    "./composite/*": "./src/components/composite/*/index.ts"
   },
   "scripts": {
     "storybook": "storybook dev -p 6006",

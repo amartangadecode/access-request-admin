@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [],
+    // The contract test imports the generated client types, which mention fetch types.
+    "lib": ["ES2022", "DOM"]
+  },
+  "include": ["src", "test"]
+}

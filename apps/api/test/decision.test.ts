@@ -99,7 +99,11 @@ describe('POST /requests/:id/decision: 422', () => {
     ['DENY with empty justification', {}, { decision: 'DENY', justification: '', version: 1 }],
     ['DENY with whitespace justification', {}, { decision: 'DENY', justification: '   \n ', version: 1 }],
     ['APPROVE flagged without justification', { riskFlags: ['SOD_CONFLICT'] }, { decision: 'APPROVE', version: 1 }],
-    ['APPROVE flagged with whitespace justification', { riskFlags: ['DORMANT_90D'] }, { decision: 'APPROVE', justification: ' ', version: 1 }],
+    [
+      'APPROVE flagged with whitespace justification',
+      { riskFlags: ['DORMANT_90D'] },
+      { decision: 'APPROVE', justification: ' ', version: 1 },
+    ],
     ['APPROVE with an unknown flag and no justification', { riskFlags: ['NEW_THING'] }, { decision: 'APPROVE', version: 1 }],
   ])('%s → JUSTIFICATION_REQUIRED, record unchanged', async (_name, overrides, body) => {
     const record = makeRequest({ requestId: 'ar-1', ...overrides });

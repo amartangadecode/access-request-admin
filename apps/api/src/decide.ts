@@ -1,17 +1,16 @@
+import { decisionOutcome, isDecidable, normalizeJustification, validateDecision } from '@ping/access-requests-policy';
+import { MAX_BULK_ITEMS } from './constants';
 import {
+  BULK_OUTCOME,
   DECISIONS,
-  MAX_BULK_ITEMS,
-  decisionOutcome,
-  isDecidable,
-  normalizeJustification,
-  validateDecision,
+  ERROR_CODE,
   type AccessRequest,
   type BulkDecisionBody,
   type BulkFailureReason,
   type BulkResult,
   type DecisionBody,
   type DecisionValue,
-} from '@ara/contracts/access-requests';
+} from './contract/types';
 import { ApiFailure } from './errors';
 import type { Store } from './store';
 
@@ -21,39 +20,38 @@ export interface DecisionContext {
   now: () => Date;
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const isVersion = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1;
 
 function parseDecision(value: unknown): DecisionValue {
   if (!DECISIONS.includes(value as DecisionValue)) {
-    throw new ApiFailure('BAD_REQUEST', `"decision" must be one of ${DECISIONS.join(', ')}.`);
+    throw new ApiFailure(ERROR_CODE.BAD_REQUEST, `"decision" must be one of ${DECISIONS.join(', ')}.`);
   }
   return value as DecisionValue;
 }
 
 function parseJustification(value: unknown): string | undefined {
   if (value !== undefined && value !== null && typeof value !== 'string') {
-    throw new ApiFailure('BAD_REQUEST', '"justification" must be a string.');
+    throw new ApiFailure(ERROR_CODE.BAD_REQUEST, '"justification" must be a string.');
   }
   return value ?? undefined;
 }
 
 export function parseDecisionBody(body: unknown): DecisionBody {
-  if (!isObject(body)) throw new ApiFailure('BAD_REQUEST', 'Body must be a JSON object.');
-  if (!isVersion(body.version)) throw new ApiFailure('BAD_REQUEST', '"version" must be a positive integer.');
+  if (!isObject(body)) throw new ApiFailure(ERROR_CODE.BAD_REQUEST, 'Body must be a JSON object.');
+  if (!isVersion(body.version)) throw new ApiFailure(ERROR_CODE.BAD_REQUEST, '"version" must be a positive integer.');
   return { decision: parseDecision(body.decision), justification: parseJustification(body.justification), version: body.version };
 }
 
 export function parseBulkBody(body: unknown): BulkDecisionBody {
-  if (!isObject(body)) throw new ApiFailure('BAD_REQUEST', 'Body must be a JSON object.');
+  if (!isObject(body)) throw new ApiFailure(ERROR_CODE.BAD_REQUEST, 'Body must be a JSON object.');
   const { items } = body;
-  if (!Array.isArray(items) || items.length === 0) throw new ApiFailure('BAD_REQUEST', '"items" must be a non-empty array.');
-  if (items.length > MAX_BULK_ITEMS) throw new ApiFailure('BAD_REQUEST', `At most ${MAX_BULK_ITEMS} items per request.`);
+  if (!Array.isArray(items) || items.length === 0) throw new ApiFailure(ERROR_CODE.BAD_REQUEST, '"items" must be a non-empty array.');
+  if (items.length > MAX_BULK_ITEMS) throw new ApiFailure(ERROR_CODE.BAD_REQUEST, `At most ${MAX_BULK_ITEMS} items per request.`);
   const parsedItems = items.map((item, index) => {
     if (!isObject(item) || typeof item.requestId !== 'string' || !isVersion(item.version)) {
-      throw new ApiFailure('BAD_REQUEST', `items[${index}] needs a string requestId and a positive integer version.`);
+      throw new ApiFailure(ERROR_CODE.BAD_REQUEST, `items[${index}] needs a string requestId and a positive integer version.`);
     }
     return { requestId: item.requestId, version: item.version };
   });
@@ -73,13 +71,13 @@ export function parseBulkBody(body: unknown): BulkDecisionBody {
  */
 export function decide(requestId: string, body: DecisionBody, ctx: DecisionContext): AccessRequest {
   const record = ctx.store.get(requestId);
-  if (!record) throw new ApiFailure('NOT_FOUND', `Request ${requestId} does not exist.`);
+  if (!record) throw new ApiFailure(ERROR_CODE.NOT_FOUND, `Request ${requestId} does not exist.`);
   if (!isDecidable(record)) {
-    throw new ApiFailure('ALREADY_DECIDED', `Request ${requestId} is ${record.status} and can no longer be decided.`);
+    throw new ApiFailure(ERROR_CODE.ALREADY_DECIDED, `Request ${requestId} is ${record.status} and can no longer be decided.`);
   }
   if (body.version !== record.version) {
     throw new ApiFailure(
-      'STALE_VERSION',
+      ERROR_CODE.STALE_VERSION,
       `Request ${requestId} changed since you loaded it (you sent version ${body.version}, current is ${record.version}).`,
     );
   }
@@ -109,10 +107,10 @@ export function bulkDecide(body: BulkDecisionBody, ctx: DecisionContext): BulkRe
   return body.items.map(({ requestId, version }) => {
     try {
       decide(requestId, { decision: body.decision, justification: body.justification, version }, ctx);
-      return { requestId, outcome: 'SUCCESS' };
+      return { requestId, outcome: BULK_OUTCOME.SUCCESS };
     } catch (error) {
       if (!(error instanceof ApiFailure)) throw error;
-      return { requestId, outcome: 'FAILED', reason: error.code as BulkFailureReason };
+      return { requestId, outcome: BULK_OUTCOME.FAILED, reason: error.code as BulkFailureReason };
     }
   });
 }

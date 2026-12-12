@@ -1,31 +1,18 @@
+import { DEFAULT_PAGE_SIZE, DEFAULT_SORT, MAX_PAGE_SIZE, priorityRank } from './constants';
 import {
-  DEFAULT_PAGE_SIZE,
-  DEFAULT_SORT,
-  MAX_PAGE_SIZE,
   REQUEST_STATUSES,
   REQUEST_TYPES,
   SORT_DIRECTIONS,
   SORT_KEYS,
-  priorityRank,
   type AccessRequest,
   type RequestPage,
-  type RequestStatus,
-  type RequestType,
-  type SortDirection,
+  ERROR_CODE,
+  SORT_DIRECTION,
+  SORT_KEY,
+  type ListQuery,
   type SortKey,
-} from '@ara/contracts/access-requests';
+} from './contract/types';
 import { ApiFailure } from './errors';
-
-export interface ListQuery {
-  status?: RequestStatus;
-  type?: RequestType;
-  riskFlag?: string;
-  search?: string;
-  sortBy: SortKey;
-  sortDir: SortDirection;
-  page: number;
-  pageSize: number;
-}
 
 type RawQuery = Record<string, unknown>;
 
@@ -33,7 +20,7 @@ type RawQuery = Record<string, unknown>;
 function single(raw: RawQuery, name: string): string | undefined {
   const value = raw[name];
   if (value === undefined) return undefined;
-  if (typeof value !== 'string') throw new ApiFailure('BAD_REQUEST', `"${name}" must be given once.`);
+  if (typeof value !== 'string') throw new ApiFailure(ERROR_CODE.BAD_REQUEST, `"${name}" must be given once.`);
   return value.trim() === '' ? undefined : value;
 }
 
@@ -41,7 +28,7 @@ function oneOf<T extends string>(raw: RawQuery, name: string, allowed: readonly 
   const value = single(raw, name);
   if (value === undefined) return undefined;
   if (!allowed.includes(value as T)) {
-    throw new ApiFailure('BAD_REQUEST', `"${name}" must be one of ${allowed.join(', ')}.`);
+    throw new ApiFailure(ERROR_CODE.BAD_REQUEST, `"${name}" must be one of ${allowed.join(', ')}.`);
   }
   return value as T;
 }
@@ -49,7 +36,7 @@ function oneOf<T extends string>(raw: RawQuery, name: string, allowed: readonly 
 function positiveInt(raw: RawQuery, name: string): number | undefined {
   const value = single(raw, name);
   if (value === undefined) return undefined;
-  if (!/^[1-9]\d*$/.test(value)) throw new ApiFailure('BAD_REQUEST', `"${name}" must be a positive integer.`);
+  if (!/^[1-9]\d*$/.test(value)) throw new ApiFailure(ERROR_CODE.BAD_REQUEST, `"${name}" must be a positive integer.`);
   return Number(value);
 }
 
@@ -83,27 +70,34 @@ const compareBy: Record<SortKey, (a: AccessRequest, b: AccessRequest) => number>
   priority: (a, b) => priorityRank(a.priority) - priorityRank(b.priority),
 };
 
+/** Lower case without accents, so "tomas" finds "Tomás" (and "TOMÁS" finds "Tomas"). */
+const searchable = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase();
+
 function matches(record: AccessRequest, query: ListQuery): boolean {
   if (query.status && record.status !== query.status) return false;
   if (query.type && record.type !== query.type) return false;
   if (query.riskFlag && !(record.riskFlags ?? []).includes(query.riskFlag)) return false;
   if (query.search) {
-    const needle = query.search.toLocaleLowerCase();
+    const needle = searchable(query.search);
     const haystack = [record.requester.name, record.resource.name, record.requestId];
-    if (!haystack.some((field) => field.toLocaleLowerCase().includes(needle))) return false;
+    if (!haystack.some((field) => searchable(field).includes(needle))) return false;
   }
   return true;
 }
 
 export function listRequests(records: readonly AccessRequest[], query: ListQuery): RequestPage {
-  const direction = query.sortDir === 'asc' ? 1 : -1;
+  const direction = query.sortDir === SORT_DIRECTION.asc ? 1 : -1;
   const compare = compareBy[query.sortBy];
 
   const sorted = records
     .filter((r) => matches(r, query))
     .sort((a, b) => {
       // Missing due dates go last in both directions: "no deadline" is never the most urgent.
-      if (query.sortBy === 'dueDate' && !a.dueDate !== !b.dueDate) return a.dueDate ? -1 : 1;
+      if (query.sortBy === SORT_KEY.dueDate && !a.dueDate !== !b.dueDate) return a.dueDate ? -1 : 1;
       // requestId tiebreak (always ascending) keeps pages stable across requests.
       return compare(a, b) * direction || a.requestId.localeCompare(b.requestId);
     });

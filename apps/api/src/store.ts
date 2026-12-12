@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { AccessRequest } from '@ara/contracts/access-requests';
+import type { AccessRequest } from './contract/types';
 
 /** In-memory records, in dataset order. Restarting the process resets them. */
 export interface Store {

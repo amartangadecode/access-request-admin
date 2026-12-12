@@ -1,0 +1,14 @@
+{
+  "name": "@ping/access-requests-openapi",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OpenAPI contract of the Access Requests service.",
+  "type": "module",
+  "exports": {
+    "./openapi.yaml": "./openapi.yaml"
+  },
+  "files": [
+    "openapi.yaml",
+    "CHANGELOG.md"
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "name": "@ara/api-client",
+  "name": "@ping/api-client",
   "private": true,
   "type": "module",
   "exports": {
@@ -7,10 +7,14 @@
     "./access-requests": "./src/access-requests/index.ts"
   },
   "scripts": {
+    "generate": "openapi-typescript \"$(node -p \"require.resolve('@ping/access-requests-openapi/openapi.yaml')\")\" -o src/access-requests/schema.gen.ts --enum-values --root-types --root-types-no-schema-prefix",
     "typecheck": "tsc -p ."
   },
   "dependencies": {
-    "@ara/contracts": "*",
     "openapi-fetch": "^0.17.0"
+  },
+  "devDependencies": {
+    "@ping/access-requests-openapi": "1.0.0",
+    "openapi-typescript": "^7.13.0"
   }
 }

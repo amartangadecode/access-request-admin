@@ -58,6 +58,15 @@ describe('GET /requests: search', () => {
     expect(ids((await api.get('/requests').query({ search: term })).body)).toEqual(expected);
   });
 
+  it('ignores accents both ways: "tomas" finds "Tomás", "Tomás" finds "Tomas"', async () => {
+    const { api } = setup([
+      makeRequest({ requestId: 'ar-300', requester: { name: 'Tomás Rivera' } }),
+      makeRequest({ requestId: 'ar-400', requester: { name: 'Tomas Berg' } }),
+    ]);
+    expect(ids((await api.get('/requests').query({ search: 'tomas' })).body)).toEqual(['ar-300', 'ar-400']);
+    expect(ids((await api.get('/requests').query({ search: 'TOMÁS' })).body)).toEqual(['ar-300', 'ar-400']);
+  });
+
   it('a blank search is no filter', async () => {
     const { api } = setup(records);
     expect((await api.get('/requests?search=%20%20')).body.total).toBe(2);
@@ -71,9 +80,30 @@ describe('GET /requests: search', () => {
 
 describe('GET /requests: sorting', () => {
   const records = [
-    makeRequest({ requestId: 'r1', requestedAt: '2026-09-10T10:00:00Z', dueDate: '2026-09-20', requester: { name: 'carol' }, resource: { name: 'Beta' }, priority: 'LOW' }),
-    makeRequest({ requestId: 'r2', requestedAt: '2026-09-12T10:00:00Z', dueDate: undefined, requester: { name: 'Alice' }, resource: { name: 'alpha' }, priority: 'HIGH' }),
-    makeRequest({ requestId: 'r3', requestedAt: '2026-09-11T10:00:00Z', dueDate: '2026-09-18', requester: { name: 'bob' }, resource: { name: 'Gamma' }, priority: 'NORMAL' }),
+    makeRequest({
+      requestId: 'r1',
+      requestedAt: '2026-09-10T10:00:00Z',
+      dueDate: '2026-09-20',
+      requester: { name: 'carol' },
+      resource: { name: 'Beta' },
+      priority: 'LOW',
+    }),
+    makeRequest({
+      requestId: 'r2',
+      requestedAt: '2026-09-12T10:00:00Z',
+      dueDate: undefined,
+      requester: { name: 'Alice' },
+      resource: { name: 'alpha' },
+      priority: 'HIGH',
+    }),
+    makeRequest({
+      requestId: 'r3',
+      requestedAt: '2026-09-11T10:00:00Z',
+      dueDate: '2026-09-18',
+      requester: { name: 'bob' },
+      resource: { name: 'Gamma' },
+      priority: 'NORMAL',
+    }),
   ];
 
   it('defaults to requestedAt desc', async () => {
@@ -99,12 +129,18 @@ describe('GET /requests: sorting', () => {
 
   it('text sorting ignores case (not ASCII order)', async () => {
     const { api } = setup(records);
-    expect((await api.get('/requests?sortBy=requester&sortDir=asc')).body.items.map((i: { requester: { name: string } }) => i.requester.name)).toEqual(['Alice', 'bob', 'carol']);
+    expect(
+      (await api.get('/requests?sortBy=requester&sortDir=asc')).body.items.map((i: { requester: { name: string } }) => i.requester.name),
+    ).toEqual(['Alice', 'bob', 'carol']);
   });
 
   it('priority sorts by rank, not alphabetically', async () => {
     const { api } = setup(records);
-    expect((await api.get('/requests?sortBy=priority&sortDir=asc')).body.items.map((i: { priority: string }) => i.priority)).toEqual(['LOW', 'NORMAL', 'HIGH']);
+    expect((await api.get('/requests?sortBy=priority&sortDir=asc')).body.items.map((i: { priority: string }) => i.priority)).toEqual([
+      'LOW',
+      'NORMAL',
+      'HIGH',
+    ]);
   });
 
   it('missing due dates sort last in both directions', async () => {

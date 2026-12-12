@@ -1,0 +1,149 @@
+@layer core {
+  .root {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: var(--space-3) var(--space-2);
+    border-inline-end: var(--border-width) solid var(--color-border);
+    background: var(--color-bg-surface);
+
+    &[data-variant="full"] {
+      width: 13rem;
+    }
+    &[data-variant="rail"] {
+      width: 4rem;
+    }
+  }
+
+  .header {
+    display: flex;
+    justify-content: center;
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-3);
+    border-bottom: var(--border-width) solid var(--color-border);
+
+    [data-variant="full"] > & {
+      justify-content: flex-start;
+    }
+  }
+
+  .nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .footer {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--space-3);
+    margin-top: var(--space-3);
+    border-top: var(--border-width) solid var(--color-border);
+
+    [data-variant="full"] > & {
+      justify-content: flex-start;
+    }
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Items placed at the end sit at the bottom of the nav. */
+  .end {
+    margin-top: auto;
+  }
+
+  .link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: var(--size-control);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--color-bg-subtle);
+      color: var(--color-text);
+    }
+
+    /* Current page: accent bar + stronger text, so it never relies on color alone. */
+    &[aria-current="page"] {
+      background: var(--color-bg-subtle);
+      color: var(--color-text);
+      font-weight: var(--font-weight-semibold);
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset-block: var(--space-2);
+        inset-inline-start: calc(var(--space-2) * -1);
+        width: 3px;
+        border-radius: var(--radius-full);
+        background: var(--color-accent);
+      }
+    }
+  }
+
+  .icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+
+    [aria-current="page"] > & {
+      color: var(--color-accent);
+    }
+  }
+
+  .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /*
+   * Rail: icon-only links. The label becomes a tooltip that appears on hover
+   * and on keyboard focus. It is clipped (not display:none) while hidden, so
+   * it stays the link's accessible name.
+   */
+  .root[data-variant="rail"] .link:has(.icon) {
+    justify-content: center;
+    padding: 0;
+
+    & .label {
+      position: absolute;
+      top: 50%;
+      inset-inline-start: calc(100% + var(--space-3));
+      z-index: var(--z-dropdown);
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-sm);
+      background: var(--color-text);
+      color: var(--color-bg-surface);
+      font-size: var(--font-size-xs);
+      font-weight: var(--font-weight-medium);
+      pointer-events: none;
+      transform: translateY(-50%);
+      clip-path: inset(50%);
+      opacity: 0;
+      transition: opacity var(--duration-fast) var(--easing-standard);
+    }
+
+    &:hover .label,
+    &:focus-visible .label {
+      clip-path: none;
+      opacity: 1;
+    }
+  }
+}

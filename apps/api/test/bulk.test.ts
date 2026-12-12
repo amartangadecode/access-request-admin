@@ -33,21 +33,40 @@ describe('POST /requests/bulk-decision', () => {
 
   it('successes are persisted and failures leave records untouched', async () => {
     const { api } = setup([makeRequest({ requestId: 'a' }), makeRequest({ requestId: 'b', version: 4 })]);
-    await bulk(api, { decision: 'DENY', justification: 'Cleanup', items: [{ requestId: 'a', version: 1 }, { requestId: 'b', version: 1 }] });
+    await bulk(api, {
+      decision: 'DENY',
+      justification: 'Cleanup',
+      items: [
+        { requestId: 'a', version: 1 },
+        { requestId: 'b', version: 1 },
+      ],
+    });
     expect((await api.get('/requests/a')).body).toMatchObject({ status: 'DENIED', version: 2 });
     expect((await api.get('/requests/b')).body).toMatchObject({ status: 'PENDING', version: 4 });
   });
 
   it('a duplicate id in one batch succeeds once, then fails as ALREADY_DECIDED', async () => {
     const { api } = setup([makeRequest({ requestId: 'a' })]);
-    const res = await bulk(api, { decision: 'APPROVE', items: [{ requestId: 'a', version: 1 }, { requestId: 'a', version: 1 }] });
+    const res = await bulk(api, {
+      decision: 'APPROVE',
+      items: [
+        { requestId: 'a', version: 1 },
+        { requestId: 'a', version: 1 },
+      ],
+    });
     expect(res.body.results.map((r: { outcome: string }) => r.outcome)).toEqual(['SUCCESS', 'FAILED']);
     expect(res.body.results[1].reason).toBe('ALREADY_DECIDED');
   });
 
   it('deny without justification fails every item with JUSTIFICATION_REQUIRED', async () => {
     const { api } = setup([makeRequest({ requestId: 'a' }), makeRequest({ requestId: 'b' })]);
-    const res = await bulk(api, { decision: 'DENY', items: [{ requestId: 'a', version: 1 }, { requestId: 'b', version: 1 }] });
+    const res = await bulk(api, {
+      decision: 'DENY',
+      items: [
+        { requestId: 'a', version: 1 },
+        { requestId: 'b', version: 1 },
+      ],
+    });
     expect(res.body.results.every((r: { reason?: string }) => r.reason === 'JUSTIFICATION_REQUIRED')).toBe(true);
   });
 

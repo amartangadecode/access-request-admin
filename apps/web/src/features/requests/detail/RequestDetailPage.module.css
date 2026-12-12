@@ -1,0 +1,31 @@
+@layer app {
+  .page {
+    max-width: 76rem;
+    margin-inline: auto;
+    padding: var(--space-5) var(--space-8) var(--space-12);
+  }
+
+  .back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-inline-start: calc(var(--space-2) * -1);
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+
+    &:hover {
+      background: var(--color-bg-subtle);
+      color: var(--color-text);
+    }
+  }
+
+  /* Request IDs display uppercase; the value itself is unchanged. */
+  .id {
+    font-family: var(--font-family-mono);
+    text-transform: uppercase;
+  }
+}

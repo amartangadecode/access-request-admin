@@ -1,9 +1,10 @@
 import { Navigate, type RouteObject } from 'react-router';
-import { AppLayout, NotFound, RouteError, RouteFallback, SignedOut } from './AppLayout';
+import { AppLayout, NotFound, PageLoading, RouteError } from './layout/AppLayout';
+import { SignedOut } from './layout/SignedOut';
 
 /**
- * Each feature is a lazy route: its JS and CSS are separate chunks fetched
- * the first time the route is visited.
+ * Every route of the app. Pages are lazy: each dynamic import is a separate
+ * chunk (JS and CSS) fetched the first time its route is visited.
  */
 export const routes: RouteObject[] = [
   // Outside the shell: nothing to navigate to once logged out.
@@ -12,11 +13,21 @@ export const routes: RouteObject[] = [
     path: '/',
     Component: AppLayout,
     ErrorBoundary: RouteError,
-    HydrateFallback: RouteFallback,
+    HydrateFallback: PageLoading,
     children: [
       { index: true, element: <Navigate to="/requests" replace /> },
-      { path: 'requests', lazy: () => import('../features/requests/route') },
-      { path: 'profile', lazy: () => import('../features/profile/route') },
+      {
+        path: 'requests',
+        lazy: async () => ({ Component: (await import('../features/requests/queue/QueuePage')).QueuePage }),
+      },
+      {
+        path: 'requests/:requestId',
+        lazy: async () => ({ Component: (await import('../features/requests/detail/RequestDetailPage')).RequestDetailPage }),
+      },
+      {
+        path: 'profile',
+        lazy: async () => ({ Component: (await import('../features/profile/ProfilePage')).ProfilePage }),
+      },
       { path: '*', Component: NotFound },
     ],
   },

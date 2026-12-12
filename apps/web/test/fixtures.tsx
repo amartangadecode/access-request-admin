@@ -1,9 +1,10 @@
-import { ApiError } from '@ara/api-client';
-import type { AccessRequestsClient } from '@ara/api-client/access-requests';
-import { memoryStorage } from '@ara/core/hooks';
-import type { AccessRequest, ErrorCode } from '@ara/contracts/access-requests';
+import { ApiError } from '@ping/api-client';
+import type { AccessRequestsClient } from '@ping/api-client/access-requests';
+import type { AccessRequest, ErrorCode } from '@ping/api-client/access-requests';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { createMemoryRouter, RouterProvider, type DataRouter } from 'react-router';
 import { vi } from 'vitest';
 import { ServicesProvider, type Services } from '../src/app/services';
 
@@ -29,10 +30,11 @@ export function makeRequest(overrides: Partial<AccessRequest> = {}): AccessReque
   };
 }
 
-export const apiError = (code: ErrorCode | 'NETWORK', status?: number, message = `${code} message`) =>
-  new ApiError(code, message, status);
+export const apiError = (code: ErrorCode | 'NETWORK', status?: number, message = `${code} message`) => new ApiError(code, message, status);
 
-export function fakeClient(overrides: Partial<Record<keyof AccessRequestsClient, (...args: never[]) => unknown>> = {}): { [K in keyof AccessRequestsClient]: ReturnType<typeof vi.fn> } & AccessRequestsClient {
+export function fakeClient(
+  overrides: Partial<Record<keyof AccessRequestsClient, (...args: never[]) => unknown>> = {},
+): { [K in keyof AccessRequestsClient]: ReturnType<typeof vi.fn> } & AccessRequestsClient {
   return {
     listRequests: vi.fn(async () => ({ items: [], page: 1, pageSize: 25, total: 0 })),
     getRequest: vi.fn(),
@@ -42,15 +44,38 @@ export function fakeClient(overrides: Partial<Record<keyof AccessRequestsClient,
   } as never;
 }
 
-export function renderWithServices(ui: ReactNode, overrides: Partial<Services> = {}) {
+/**
+ * Renders inside the services context and a fresh query cache, and by default
+ * inside a memory router at `url` (state lives in the URL, so tests start
+ * from one and read it back via `search()`). Pass `{ router: false }` when the
+ * UI brings its own router.
+ */
+export function renderWithServices(
+  ui: ReactNode,
+  overrides: Partial<Services> = {},
+  { router: withRouter = true, url = '/requests' }: { router?: boolean; url?: string } = {},
+) {
   const services: Services = {
     accessRequests: fakeClient(),
-    queryStorage: memoryStorage(),
-    now: () => new Date(2026, 8, 20, 12),
-    currentUser: { name: 'Test Reviewer', role: 'Admin' },
     ...overrides,
   };
-  return { ...render(<ServicesProvider services={services}>{ui}</ServicesProvider>), services };
+  // A fresh cache per test; no retries, so error states appear immediately.
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+  const router: DataRouter | undefined = withRouter
+    ? createMemoryRouter([{ path: '*', element: ui }], { initialEntries: [url] })
+    : undefined;
+  return {
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <ServicesProvider services={services}>{router ? <RouterProvider router={router} /> : ui}</ServicesProvider>
+      </QueryClientProvider>,
+    ),
+    services,
+    queryClient,
+    router,
+    /** The current query string, without "?". */
+    search: () => router?.state.location.search.replace(/^\?/, '') ?? '',
+  };
 }
 
 /** A promise the test resolves or rejects by hand. */

@@ -1,9 +1,8 @@
-import { useServices } from '../../app/services';
+import { currentUser } from '../../app/currentUser';
 import styles from './ProfilePage.module.css';
 
 /** The signed-in user's profile. */
 export function ProfilePage() {
-  const { currentUser } = useServices();
   return (
     <div className={styles.page}>
       <h1 className={styles.title}>Profile</h1>

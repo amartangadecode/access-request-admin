@@ -1,4 +1,4 @@
-import type { AccessRequest } from '@ara/contracts/access-requests';
+import type { AccessRequest } from '../src/contract/types';
 import request from 'supertest';
 import { createApp } from '../src/app';
 import { createStore } from '../src/store';

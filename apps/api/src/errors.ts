@@ -1,4 +1,4 @@
-import type { ErrorCode } from '@ara/contracts/access-requests';
+import { ERROR_CODE, type ErrorCode } from './contract/types';
 import type { ErrorRequestHandler, RequestHandler } from 'express';
 
 const STATUS: Record<ErrorCode, number> = {
@@ -23,7 +23,7 @@ export class ApiFailure extends Error {
 }
 
 export const notFoundRoute: RequestHandler = (req, res) => {
-  res.status(404).json({ error: 'NOT_FOUND', message: `No route for ${req.method} ${req.path}` });
+  res.status(404).json({ error: ERROR_CODE.NOT_FOUND, message: `No route for ${req.method} ${req.path}` });
 };
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
@@ -33,7 +33,7 @@ export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   }
   // express.json() rejects unparseable bodies with type 'entity.parse.failed'.
   if (err?.type === 'entity.parse.failed') {
-    res.status(400).json({ error: 'BAD_REQUEST', message: 'Request body is not valid JSON.' });
+    res.status(400).json({ error: ERROR_CODE.BAD_REQUEST, message: 'Request body is not valid JSON.' });
     return;
   }
   console.error(err);

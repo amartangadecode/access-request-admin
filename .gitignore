@@ -7,3 +7,5 @@ coverage/
 # Personal notes + original assignment bundle; not part of the submission
 requirement/
 storybook-static/
+test-results/
+playwright-report/
