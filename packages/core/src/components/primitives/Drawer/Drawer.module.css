@@ -1,0 +1,118 @@
+@layer core {
+  /*
+   * Floating sheet on the right, above everything (native modal top layer):
+   * inset from the viewport edges with rounded corners. Only the body
+   * scrolls; header and footer stay put.
+   */
+  .drawer {
+    --drawer-gap: var(--space-3);
+
+    position: fixed;
+    inset: var(--drawer-gap) var(--drawer-gap) var(--drawer-gap) auto;
+    width: min(100% - 2 * var(--drawer-gap), 40rem);
+    max-width: none;
+    height: calc(100dvh - 2 * var(--drawer-gap));
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: var(--border-width) solid var(--color-border);
+    border-radius: var(--radius-xl);
+    background: var(--color-bg-surface);
+    color: var(--color-text);
+    box-shadow: var(--shadow-md);
+
+    &[open] {
+      display: flex;
+      flex-direction: column;
+      transform: translateX(0);
+      transition: transform var(--duration-normal) var(--easing-standard);
+
+      /* Slides in from the right; reduced motion sets the duration to 0. */
+      @starting-style {
+        transform: translateX(calc(100% + var(--drawer-gap)));
+      }
+    }
+
+    &::backdrop {
+      background: var(--color-overlay);
+      backdrop-filter: blur(3px);
+    }
+  }
+
+  /* The page behind a modal drawer must not scroll. */
+  :global(html):has(.drawer[open]) {
+    overflow: hidden;
+  }
+
+  /* Quiet header: context on the left, icon actions on the right, inset divider. */
+  .header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-inline: var(--space-6);
+    padding: var(--space-4) 0;
+    border-bottom: var(--border-width) solid var(--color-border);
+  }
+
+  .title {
+    min-width: 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    line-height: var(--line-height-tight);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .headerActions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .close {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-text-muted);
+    cursor: pointer;
+
+    &:hover:not(:disabled) {
+      background: var(--color-bg-subtle);
+      color: var(--color-text);
+    }
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--space-6);
+  }
+
+  .footer {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-6);
+    border-top: var(--border-width) solid var(--color-border);
+
+    & > * {
+      flex: 1;
+    }
+  }
+}

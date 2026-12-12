@@ -1,0 +1,45 @@
+import { DECISION, isBulkFailure, type DecisionValue } from '@ping/api-client/access-requests';
+import { Button } from '@ping/core/primitives/Button';
+import { useState } from 'react';
+import { BulkDecisionDialog } from '../dialog/BulkDecisionDialog';
+import type { RowSelection } from '../hooks/useSelection';
+import styles from './BulkActions.module.css';
+
+/**
+ * The floating bar while rows are selected. Choosing Approve or Deny opens
+ * the decision dialog with the selected requests.
+ */
+export function BulkActions({ bulk }: { bulk: RowSelection }) {
+  const [decision, setDecision] = useState<DecisionValue | null>(null);
+  const { selectedRows } = bulk;
+
+  if (decision) {
+    return (
+      <BulkDecisionDialog
+        requests={selectedRows}
+        decision={decision}
+        onClose={() => setDecision(null)}
+        // Failures stay selected for a retry; successes are done.
+        onResults={(results) => bulk.select(new Set(results.filter(isBulkFailure).map((r) => r.requestId)))}
+      />
+    );
+  }
+  if (selectedRows.length === 0) return null;
+
+  return (
+    <section className={styles.bar} aria-label="Bulk actions">
+      <span className={styles.count} role="status">
+        {selectedRows.length} selected
+      </span>
+      <Button variant="primary" onClick={() => setDecision(DECISION.APPROVE)}>
+        Approve
+      </Button>
+      <Button onClick={() => setDecision(DECISION.DENY)}>Deny</Button>
+      <button type="button" className={styles.clear} aria-label="Clear selection" onClick={bulk.clear}>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </button>
+    </section>
+  );
+}

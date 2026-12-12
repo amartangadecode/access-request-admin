@@ -8,7 +8,7 @@ import {
   type ListRequestsQuery,
   type RequestPage,
   type paths,
-} from '@ara/contracts/access-requests';
+} from './types';
 import { ApiError } from '../core/ApiError';
 import { call } from '../core/call';
 import { createServiceClient, type ServiceClientOptions } from '../core/createServiceClient';

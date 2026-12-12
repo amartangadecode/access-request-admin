@@ -1,24 +1,23 @@
 import { useEffect, type ReactNode } from 'react';
 import utilities from '../../../design-system/utilities.module.css';
-import { nextQuery, type QueryChange } from '../../../hooks/tableQuery';
-import { Button } from '../../Button/Button';
-import { Filter } from '../../Filter/Filter';
-import { Pagination } from '../../Pagination/Pagination';
-import { pageRange } from '../../Pagination/pageRange';
-import { Skeleton } from '../../Skeleton/Skeleton';
-import { Spinner } from '../../Spinner/Spinner';
-import { Table } from '../../Table/Table';
-import type { Column } from '../../Table/Table.types';
+import { Button } from '../../primitives/Button/Button';
+import { Filter } from '../Filter/Filter';
+import { Pagination } from '../Pagination/Pagination';
+import { pageRange } from '../Pagination/pageRange';
+import { Skeleton } from '../../primitives/Skeleton/Skeleton';
+import { Spinner } from '../../primitives/Spinner/Spinner';
+import { Table } from '../../primitives/Table/Table';
+import type { Column } from '../../primitives/Table/Table.types';
 import styles from './QueryTable.module.css';
-import type { QueryTableProps } from './QueryTable.types';
+import { LIST_STATUS, QUERY_CHANGE, type QueryTableProps } from './QueryTable.types';
 
 const MAX_SKELETON_ROWS = 8;
 
 /**
- * Filter + Table + Pagination over a server-side list. Owns the rules that
- * connect them (page resets, loading/empty/error states, result announcement,
- * out-of-range pages) so every screen gets them the same way. Controlled: it
- * never fetches and never reads the URL.
+ * Filter + Table + Pagination over a server-side list, with the loading,
+ * empty and error states and the result announcement. Fully controlled: it
+ * shows `state` and `list`, reports user changes through `onChange`, and
+ * never fetches, reads the URL or decides the next state.
  */
 export function QueryTable<T>({
   caption,
@@ -26,8 +25,8 @@ export function QueryTable<T>({
   columns,
   getRowId,
   filters,
-  query,
-  onQueryChange,
+  state,
+  onChange,
   list,
   pageSizeOptions,
   labels,
@@ -35,33 +34,42 @@ export function QueryTable<T>({
   activeRowId,
   density,
   onRowClick,
+  selection,
   skeletonRows,
 }: QueryTableProps<T>): ReactNode {
   const { data, status, refetch } = list;
-  const loading = status === 'loading';
-  const change = (c: QueryChange) => onQueryChange(nextQuery(query, c));
-  const clearFilters = () => change({ type: 'filters', filters: {} });
-  const hasFilters = Object.values(query.filters).some((v) => v !== undefined);
+  const loading = status === LIST_STATUS.LOADING;
+  const clearFilters = () => onChange({ type: QUERY_CHANGE.FILTERS, filters: {} });
+  const hasFilters = Object.values(state.filters).some((v) => v !== undefined);
 
-  // The list shrank under us (e.g. another admin decided items): jump to the last real page.
+  // The list shrank under us (e.g. another admin decided items): ask for the last real page.
   useEffect(() => {
-    if (status !== 'success' || !data || data.rows.length > 0 || data.total === 0) return;
-    const { lastPage } = pageRange(query.page, query.pageSize, data.total);
-    if (query.page > lastPage) onQueryChange({ ...query, page: lastPage });
-  }, [status, data, query, onQueryChange]);
+    if (status !== LIST_STATUS.SUCCESS || !data || data.rows.length > 0 || data.total === 0) return;
+    const { lastPage } = pageRange(state.page, state.pageSize, data.total);
+    if (state.page > lastPage) onChange({ type: QUERY_CHANGE.PAGE, page: lastPage });
+  }, [status, data, state.page, state.pageSize, onChange]);
 
   const tableProps = {
     caption,
     hideCaption,
     density,
-    sort: query.sort,
-    onSort: (sort: (typeof query)['sort']) => change({ type: 'sort', sort }),
+    sort: state.sort,
+    onSort: (sort: (typeof state)['sort']) => onChange({ type: QUERY_CHANGE.SORT, sort }),
+  };
+
+  // Placeholder tables (first load, error) keep the checkbox column so nothing shifts when rows arrive.
+  const inertSelection = selection && {
+    selectedIds: new Set<string>(),
+    onChange: () => {},
+    isSelectable: () => false,
+    rowLabel: () => labels.loading,
+    allLabel: selection.allLabel,
   };
 
   let body: ReactNode;
   if (!data && loading) {
     // First load: placeholder rows in the real columns, so nothing jumps when data arrives.
-    const count = skeletonRows ?? Math.min(query.pageSize, MAX_SKELETON_ROWS);
+    const count = skeletonRows ?? Math.min(state.pageSize, MAX_SKELETON_ROWS);
     const placeholderColumns: Column<number>[] = columns.map((column) => ({
       ...column,
       cell: () => <Skeleton width="70%" />,
@@ -72,12 +80,13 @@ export function QueryTable<T>({
         columns={placeholderColumns}
         rows={Array.from({ length: count }, (_, i) => i)}
         getRowId={String}
+        selection={inertSelection}
       />
     );
-  } else if (status === 'error') {
+  } else if (status === LIST_STATUS.ERROR) {
     body = (
       <>
-        <Table {...tableProps} columns={columns} rows={[]} getRowId={getRowId} />
+        <Table {...tableProps} columns={columns} rows={[]} getRowId={getRowId} selection={inertSelection} />
         <div className={styles.panel} data-tone="danger" role="alert">
           <p className={styles.panelTitle}>{labels.errorTitle}</p>
           {labels.errorDescription && <p className={styles.panelText}>{labels.errorDescription}</p>}
@@ -91,7 +100,15 @@ export function QueryTable<T>({
     const rows = data?.rows ?? [];
     body = (
       <>
-        <Table {...tableProps} columns={columns} rows={rows} getRowId={getRowId} activeRowId={activeRowId} onRowClick={onRowClick} />
+        <Table
+          {...tableProps}
+          columns={columns}
+          rows={rows}
+          getRowId={getRowId}
+          activeRowId={activeRowId}
+          onRowClick={onRowClick}
+          selection={selection}
+        />
         {rows.length === 0 && !loading && (
           <div className={styles.panel}>
             <p className={styles.panelTitle}>{labels.emptyTitle}</p>
@@ -115,8 +132,8 @@ export function QueryTable<T>({
             <Filter
               label={labels.filter}
               fields={filters}
-              values={query.filters}
-              onChange={(values) => change({ type: 'filters', filters: values })}
+              values={state.filters}
+              onChange={(values) => onChange({ type: QUERY_CHANGE.FILTERS, filters: values })}
               onReset={clearFilters}
               resetLabel={labels.resetFilters}
             />
@@ -136,7 +153,7 @@ export function QueryTable<T>({
 
       {/* Always mounted so screen readers hear each new result count. */}
       <p role="status" className={utilities.visuallyHidden}>
-        {status === 'success' && data ? labels.results(data.total) : ''}
+        {status === LIST_STATUS.SUCCESS && data ? labels.results(data.total) : ''}
       </p>
 
       <div className={styles.body} aria-busy={loading} data-stale={loading && data ? '' : undefined}>
@@ -144,15 +161,15 @@ export function QueryTable<T>({
       </div>
 
       <Pagination
-        page={query.page}
-        pageSize={query.pageSize}
+        page={state.page}
+        pageSize={state.pageSize}
         total={data?.total ?? 0}
-        onPageChange={(page) => change({ type: 'page', page })}
+        onPageChange={(page) => onChange({ type: QUERY_CHANGE.PAGE, page })}
         pageSizeOptions={pageSizeOptions}
-        onPageSizeChange={(pageSize) => change({ type: 'pageSize', pageSize })}
+        onPageSizeChange={(pageSize) => onChange({ type: QUERY_CHANGE.PAGE_SIZE, pageSize })}
         // Before the first result there is no range to state; keep the slot, show nothing.
         labels={data ? labels.pagination : { ...labels.pagination, range: () => '' }}
-        disabled={loading || status === 'error'}
+        disabled={loading || status === LIST_STATUS.ERROR}
       />
     </div>
   );

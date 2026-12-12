@@ -1,0 +1,13 @@
+@layer app {
+  .page {
+    padding: var(--space-5) var(--space-6) var(--space-6);
+  }
+
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+}

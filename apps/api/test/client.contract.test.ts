@@ -1,6 +1,6 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { createAccessRequestsClient, type AccessRequestsClient } from '@ara/api-client/access-requests';
+import { createAccessRequestsClient, type AccessRequestsClient } from '@ping/api-client/access-requests';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
 import { createStore } from '../src/store';

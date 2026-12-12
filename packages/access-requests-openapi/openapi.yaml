@@ -1,0 +1,338 @@
+openapi: 3.1.0
+info:
+  title: Access Requests API
+  version: 1.0.0
+  description: |
+    Triage queue for access requests. Source of truth for the mock service
+    (apps/api) and the typed client (@ping/api-client); each generates its own
+    types from this file.
+
+    Every error response has the shape `{ error, message }`; `error` is a
+    stable code clients branch on, `message` is for humans.
+servers:
+  - url: http://localhost:4000
+
+paths:
+  /requests:
+    get:
+      operationId: listRequests
+      summary: List requests (filtered, sorted, paginated on the server)
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/RequestStatus' }
+        - name: type
+          in: query
+          schema: { $ref: '#/components/schemas/RequestType' }
+        - name: riskFlag
+          in: query
+          description: Requests carrying this flag. Any flag value is accepted.
+          schema: { $ref: '#/components/schemas/RiskFlag' }
+        - name: search
+          in: query
+          description: Case-insensitive substring match on requester name, resource name or requestId.
+          schema: { type: string }
+        - name: sortBy
+          in: query
+          schema: { $ref: '#/components/schemas/SortKey' }
+        - name: sortDir
+          in: query
+          schema: { $ref: '#/components/schemas/SortDirection' }
+        - name: page
+          in: query
+          description: 1-based. A page past the end returns no items (with the real total).
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          description: Values above 100 are capped to 100.
+          schema: { type: integer, minimum: 1, default: 25 }
+      responses:
+        '200':
+          description: One page of matching requests. Default sort is requestedAt desc.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RequestPage' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /requests/{requestId}:
+    get:
+      operationId: getRequest
+      summary: Get one request
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: The full record.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /requests/{requestId}/decision:
+    post:
+      operationId: decideRequest
+      summary: Approve or deny a pending request
+      description: |
+        Checks run in this order: 400 malformed body, 404 unknown id,
+        409 ALREADY_DECIDED (not PENDING), 409 STALE_VERSION (version
+        mismatch), 422 JUSTIFICATION_REQUIRED. A decided request is reported
+        as ALREADY_DECIDED even though its version has also moved on, because
+        that is the actionable fact: retrying cannot succeed.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+        - $ref: '#/components/parameters/Actor'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DecisionBody' }
+      responses:
+        '200':
+          description: Updated record (version incremented, decision set, DECIDED event appended).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccessRequest' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: STALE_VERSION or ALREADY_DECIDED.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: JUSTIFICATION_REQUIRED.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /requests/bulk-decision:
+    post:
+      operationId: bulkDecide
+      summary: Apply one decision to many requests, each independently
+      description: Partial success is normal; each item reports its own outcome, in input order.
+      parameters:
+        - $ref: '#/components/parameters/Actor'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/BulkDecisionBody' }
+      responses:
+        '200':
+          description: Per-item results.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BulkDecisionResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+components:
+  parameters:
+    RequestId:
+      name: requestId
+      in: path
+      required: true
+      schema: { type: string }
+    Actor:
+      name: X-Actor
+      in: header
+      required: false
+      description: Name recorded as decidedBy. Stand-in for an authenticated identity (auth is out of scope).
+      schema: { type: string }
+
+  responses:
+    BadRequest:
+      description: Malformed request (BAD_REQUEST).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: No such request (NOT_FOUND).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    RequestStatus:
+      type: string
+      enum: [PENDING, APPROVED, DENIED, CANCELLED]
+    RequestType:
+      type: string
+      enum: [GRANT, REVOKE]
+    Priority:
+      type: string
+      enum: [LOW, NORMAL, HIGH]
+    DecisionValue:
+      type: string
+      enum: [APPROVE, DENY]
+    DecisionOutcome:
+      type: string
+      enum: [APPROVED, DENIED]
+    RiskFlag:
+      type: string
+      description: Open set; clients must render unknown flags rather than drop them.
+      examples: [SOD_CONFLICT, PRIVILEGED_ACCESS, DORMANT_90D, NEW_REQUESTER]
+    SortKey:
+      type: string
+      enum: [requestedAt, dueDate, requester, resource, priority]
+    SortDirection:
+      type: string
+      enum: [asc, desc]
+    ErrorCode:
+      type: string
+      enum: [BAD_REQUEST, NOT_FOUND, STALE_VERSION, ALREADY_DECIDED, JUSTIFICATION_REQUIRED]
+    BulkFailureReason:
+      type: string
+      enum: [NOT_FOUND, STALE_VERSION, ALREADY_DECIDED, JUSTIFICATION_REQUIRED]
+
+    Error:
+      type: object
+      required: [error, message]
+      properties:
+        error: { $ref: '#/components/schemas/ErrorCode' }
+        message: { type: string }
+
+    Requester:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        department: { type: string }
+        manager: { type: string }
+
+    Resource:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        system: { type: string }
+        type:
+          type: string
+          examples: [APPLICATION, ROLE, ENTITLEMENT]
+
+    SodConflict:
+      type: object
+      required: [conflictsWith, policy]
+      properties:
+        conflictsWith: { type: string }
+        policy: { type: string }
+
+    DecisionRecord:
+      type: object
+      required: [outcome, decidedBy, decidedAt]
+      properties:
+        outcome: { $ref: '#/components/schemas/DecisionOutcome' }
+        decidedBy: { type: string }
+        decidedAt: { type: string, format: date-time }
+        justification: { type: string }
+
+    HistoryEntry:
+      type: object
+      required: [at, event, actor]
+      properties:
+        at: { type: string, format: date-time }
+        event:
+          type: string
+          examples: [REQUESTED, DECIDED, CANCELLED]
+        actor: { type: string }
+
+    AccessRequest:
+      type: object
+      required: [requestId, type, status, priority, requester, resource, requestedAt, version, decision, history]
+      properties:
+        requestId: { type: string }
+        type: { $ref: '#/components/schemas/RequestType' }
+        status: { $ref: '#/components/schemas/RequestStatus' }
+        priority: { $ref: '#/components/schemas/Priority' }
+        requester: { $ref: '#/components/schemas/Requester' }
+        resource: { $ref: '#/components/schemas/Resource' }
+        requesterJustification: { type: string }
+        riskFlags:
+          type: array
+          items: { $ref: '#/components/schemas/RiskFlag' }
+        sodConflict: { $ref: '#/components/schemas/SodConflict' }
+        requestedAt: { type: string, format: date-time }
+        dueDate:
+          type: string
+          format: date
+          description: Calendar date (YYYY-MM-DD).
+        version:
+          type: integer
+          minimum: 1
+          description: Incremented on every mutation; send it back with a decision.
+        decision:
+          oneOf:
+            - $ref: '#/components/schemas/DecisionRecord'
+            - type: 'null'
+        history:
+          type: array
+          items: { $ref: '#/components/schemas/HistoryEntry' }
+
+    RequestPage:
+      type: object
+      required: [items, page, pageSize, total]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AccessRequest' }
+        page: { type: integer }
+        pageSize:
+          type: integer
+          description: The page size actually applied (after capping).
+        total:
+          type: integer
+          description: Matches across all pages.
+
+    DecisionBody:
+      type: object
+      required: [decision, version]
+      properties:
+        decision: { $ref: '#/components/schemas/DecisionValue' }
+        justification: { type: string }
+        version: { type: integer, minimum: 1 }
+
+    BulkDecisionItem:
+      type: object
+      required: [requestId, version]
+      properties:
+        requestId: { type: string }
+        version: { type: integer, minimum: 1 }
+
+    BulkDecisionBody:
+      type: object
+      required: [items, decision]
+      properties:
+        items:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items: { $ref: '#/components/schemas/BulkDecisionItem' }
+        decision: { $ref: '#/components/schemas/DecisionValue' }
+        justification: { type: string }
+
+    BulkSuccess:
+      type: object
+      required: [requestId, outcome]
+      properties:
+        requestId: { type: string }
+        outcome: { type: string, const: SUCCESS }
+
+    BulkFailure:
+      type: object
+      required: [requestId, outcome, reason]
+      properties:
+        requestId: { type: string }
+        outcome: { type: string, const: FAILED }
+        reason: { $ref: '#/components/schemas/BulkFailureReason' }
+
+    BulkResult:
+      oneOf:
+        - $ref: '#/components/schemas/BulkSuccess'
+        - $ref: '#/components/schemas/BulkFailure'
+
+    BulkDecisionResponse:
+      type: object
+      required: [results]
+      properties:
+        results:
+          type: array
+          items: { $ref: '#/components/schemas/BulkResult' }

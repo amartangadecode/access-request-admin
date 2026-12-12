@@ -1,0 +1,26 @@
+@layer app {
+  .context {
+    color: var(--color-text-muted);
+    font-weight: var(--font-weight-regular);
+  }
+
+  /* Request IDs display uppercase; the value itself is unchanged. */
+  .id {
+    font-family: var(--font-family-mono);
+    text-transform: uppercase;
+  }
+
+  .iconLink {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+
+    &:hover {
+      background: var(--color-bg-subtle);
+      color: var(--color-text);
+    }
+  }
+}

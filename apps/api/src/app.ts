@@ -4,6 +4,7 @@ import { bulkDecide, decide, parseBulkBody, parseDecisionBody, type DecisionCont
 import { errorHandler, notFoundRoute, ApiFailure } from './errors';
 import { listRequests, parseListQuery } from './listRequests';
 import type { Store } from './store';
+import { ERROR_CODE } from './contract/types';
 
 export interface AppOptions {
   store: Store;
@@ -44,7 +45,7 @@ export function createApp({ store, now = () => new Date(), defaultActor, latency
 
   app.get('/requests/:requestId', (req, res) => {
     const record = store.get(req.params.requestId);
-    if (!record) throw new ApiFailure('NOT_FOUND', `Request ${req.params.requestId} does not exist.`);
+    if (!record) throw new ApiFailure(ERROR_CODE.NOT_FOUND, `Request ${req.params.requestId} does not exist.`);
     res.json(record);
   });
 

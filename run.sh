@@ -25,9 +25,9 @@ pids=()
 cleanup() { kill "${pids[@]}" 2>/dev/null || true; }
 trap cleanup EXIT INT TERM
 
-npm run start -w @ara/api &
+npm run start -w @ping/api &
 pids+=($!)
-npm run dev -w @ara/web -- --clearScreen false &
+npm run dev -w @ping/web -- --clearScreen false &
 pids+=($!)
 
 wait_for() {
@@ -46,8 +46,7 @@ cat <<MSG
   Dashboard → http://localhost:${WEB_PORT}/requests
   API       → http://localhost:${API_PORT}/requests  (${API_LATENCY_MS} ms simulated latency)
 
-  Tip: the dataset's due dates are in the past; open
-  http://localhost:${WEB_PORT}/requests?now=2026-09-20 to see due-soon vs overdue.
+  Note: the dataset's due dates are in the past, so pending requests show as overdue.
 
 MSG
 

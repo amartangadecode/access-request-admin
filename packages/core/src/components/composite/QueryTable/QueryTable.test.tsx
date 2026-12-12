@@ -1,16 +1,11 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { expectNoA11yViolations } from '../../../../test/axe';
-import { memoryStorage } from '../../../hooks/queryStorage';
-import type { TableQuery } from '../../../hooks/tableQuery';
-import { useServerList, type ListFetcher, type ServerList } from '../../../hooks/useServerList';
-import { useTableQuery } from '../../../hooks/useTableQuery';
-import type { FilterField } from '../../Filter/Filter.types';
-import type { Column } from '../../Table/Table.types';
+import type { FilterField } from '../Filter/Filter.types';
+import type { Column } from '../../primitives/Table/Table.types';
 import { QueryTable } from './QueryTable';
-import type { QueryTableLabels, QueryTableProps } from './QueryTable.types';
+import type { ListState, QueryTableLabels, QueryTableProps, QueryTableState } from './QueryTable.types';
 
 interface Row {
   id: string;
@@ -53,13 +48,13 @@ const labels: QueryTableLabels = {
   },
 };
 
-const query: TableQuery = { filters: {}, sort: { columnId: 'name', direction: 'asc' }, page: 2, pageSize: 2 };
+const state: QueryTableState = { filters: {}, sort: { columnId: 'name', direction: 'asc' }, page: 2, pageSize: 2 };
 const rows: Row[] = [
   { id: 'a', name: 'Alpha' },
   { id: 'b', name: 'Beta' },
 ];
 
-const list = (overrides: Partial<ServerList<Row>> = {}): ServerList<Row> => ({
+const list = (overrides: Partial<ListState<Row>> = {}): ListState<Row> => ({
   data: { rows, total: 6 },
   status: 'success',
   error: undefined,
@@ -68,7 +63,7 @@ const list = (overrides: Partial<ServerList<Row>> = {}): ServerList<Row> => ({
 });
 
 function setup(props: Partial<QueryTableProps<Row>> = {}) {
-  const onQueryChange = vi.fn();
+  const onChange = vi.fn();
   const user = userEvent.setup();
   const view = render(
     <QueryTable
@@ -76,43 +71,49 @@ function setup(props: Partial<QueryTableProps<Row>> = {}) {
       columns={columns}
       getRowId={(r) => r.id}
       filters={filters}
-      query={query}
-      onQueryChange={onQueryChange}
+      state={state}
+      onChange={onChange}
       list={list()}
       pageSizeOptions={[2, 10]}
       labels={labels}
       {...props}
     />,
   );
-  return { user, onQueryChange, view };
+  return { user, onChange, view };
 }
 
 const bodyRows = () => within(screen.getAllByRole('rowgroup')[1]!).queryAllByRole('row');
 
 describe('QueryTable', () => {
-  describe('query changes', () => {
-    it('a filter change emits the new filters on page 1', async () => {
-      const { user, onQueryChange } = setup();
+  describe('change events', () => {
+    it('a filter change is reported with the full filter values', async () => {
+      const { user, onChange } = setup({ state: { ...state, filters: { search: 'pay' } } });
       await user.selectOptions(screen.getByRole('combobox', { name: 'State' }), 'Open');
-      expect(onQueryChange).toHaveBeenCalledWith({ ...query, filters: { state: 'OPEN' }, page: 1 });
+      expect(onChange).toHaveBeenCalledWith({ type: 'filters', filters: { search: 'pay', state: 'OPEN' } });
     });
 
-    it('a sort click emits the new sort on page 1', async () => {
-      const { user, onQueryChange } = setup();
+    it('a sort click is reported as the next sort', async () => {
+      const { user, onChange } = setup();
       await user.click(screen.getByRole('button', { name: 'Name' }));
-      expect(onQueryChange).toHaveBeenCalledWith({ ...query, sort: { columnId: 'name', direction: 'desc' }, page: 1 });
+      expect(onChange).toHaveBeenCalledWith({ type: 'sort', sort: { columnId: 'name', direction: 'desc' } });
     });
 
-    it('paging keeps filters and sort', async () => {
-      const { user, onQueryChange } = setup({ query: { ...query, filters: { state: 'OPEN' } } });
+    it('paging is reported as the target page', async () => {
+      const { user, onChange } = setup();
       await user.click(screen.getByRole('button', { name: 'Next page' }));
-      expect(onQueryChange).toHaveBeenCalledWith({ ...query, filters: { state: 'OPEN' }, page: 3 });
+      expect(onChange).toHaveBeenCalledWith({ type: 'page', page: 3 });
     });
 
-    it('a page-size change emits the size on page 1', async () => {
-      const { user, onQueryChange } = setup();
+    it('a page-size change is reported as a number', async () => {
+      const { user, onChange } = setup();
       await user.selectOptions(screen.getByRole('combobox', { name: 'Rows per page' }), '10');
-      expect(onQueryChange).toHaveBeenCalledWith({ ...query, pageSize: 10, page: 1 });
+      expect(onChange).toHaveBeenCalledWith({ type: 'pageSize', pageSize: 10 });
+    });
+
+    it('does not decide the next state itself (no page reset applied)', async () => {
+      const { user, onChange } = setup();
+      await user.click(screen.getByRole('button', { name: 'Name' }));
+      expect(onChange.mock.calls[0]![0]).not.toHaveProperty('page');
     });
   });
 
@@ -158,19 +159,19 @@ describe('QueryTable', () => {
   describe('empty', () => {
     it('shows the empty state, with a clear-filters action only when filters are set', async () => {
       const empty = list({ data: { rows: [], total: 0 } });
-      const { view } = setup({ list: empty, query: { ...query, page: 1 } });
+      const { view } = setup({ list: empty, state: { ...state, page: 1 } });
       expect(screen.getByText('Nothing matches')).toBeInTheDocument();
       expect(within(screen.getByText('Nothing matches').parentElement!).queryByRole('button')).not.toBeInTheDocument();
       view.unmount();
 
-      const { user, onQueryChange } = setup({ list: empty, query: { ...query, page: 1, filters: { state: 'OPEN' } } });
+      const { user, onChange } = setup({ list: empty, state: { ...state, page: 1, filters: { state: 'OPEN' } } });
       await user.click(within(screen.getByText('Nothing matches').parentElement!).getByRole('button', { name: 'Clear filters' }));
-      expect(onQueryChange).toHaveBeenCalledWith({ ...query, filters: {}, page: 1 });
+      expect(onChange).toHaveBeenCalledWith({ type: 'filters', filters: {} });
     });
 
-    it('jumps to the last page when the current page no longer exists', () => {
-      const { onQueryChange } = setup({ query: { ...query, page: 4 }, list: list({ data: { rows: [], total: 5 } }) });
-      expect(onQueryChange).toHaveBeenCalledWith({ ...query, page: 3 });
+    it('asks for the last page when the current page no longer exists', () => {
+      const { onChange } = setup({ state: { ...state, page: 4 }, list: list({ data: { rows: [], total: 5 } }) });
+      expect(onChange).toHaveBeenCalledWith({ type: 'page', page: 3 });
     });
   });
 
@@ -193,40 +194,12 @@ describe('QueryTable', () => {
     const { view } = setup();
     await expectNoA11yViolations(view.container);
     view.rerender(
-      <QueryTable caption="Items" columns={columns} getRowId={(r) => r.id} query={query} onQueryChange={() => {}} list={list({ data: undefined, status: 'loading' })} labels={labels} />,
+      <QueryTable caption="Items" columns={columns} getRowId={(r) => r.id} state={state} onChange={() => {}} list={list({ data: undefined, status: 'loading' })} labels={labels} />,
     );
     await expectNoA11yViolations(view.container);
     view.rerender(
-      <QueryTable caption="Items" columns={columns} getRowId={(r) => r.id} query={query} onQueryChange={() => {}} list={list({ status: 'error', data: undefined })} labels={labels} />,
+      <QueryTable caption="Items" columns={columns} getRowId={(r) => r.id} state={state} onChange={() => {}} list={list({ status: 'error', data: undefined })} labels={labels} />,
     );
     await expectNoA11yViolations(view.container);
-  });
-
-  describe('with useTableQuery + useServerList', () => {
-    it('a filter change updates the URL state and fetches page 1 with that filter', async () => {
-      const fetcher = vi.fn<ListFetcher<Row>>(async (q) => ({ rows: q.filters.state ? [rows[0]!] : rows, total: q.filters.state ? 1 : 2 }));
-      const storage = memoryStorage('page=1');
-      function Screen() {
-        const [s] = useState(() => storage);
-        const [q, setQ] = useTableQuery({
-          storage: s,
-          defaults: { filters: {}, sort: { columnId: 'name', direction: 'asc' }, page: 1, pageSize: 10 },
-          filterKeys: ['state'],
-          filterValues: { state: ['OPEN'] },
-          sortKeys: ['name'],
-          pageSizeOptions: [10],
-        });
-        const l = useServerList(q, fetcher);
-        return <QueryTable caption="Items" columns={columns} getRowId={(r) => r.id} filters={filters} query={q} onQueryChange={setQ} list={l} labels={labels} />;
-      }
-      const user = userEvent.setup();
-      render(<Screen />);
-      expect(await screen.findByText('Beta')).toBeInTheDocument();
-      await user.selectOptions(screen.getByRole('combobox', { name: 'State' }), 'Open');
-      await act(async () => {});
-      expect(storage.get()).toBe('state=OPEN');
-      expect(fetcher).toHaveBeenLastCalledWith(expect.objectContaining({ filters: { state: 'OPEN' }, page: 1 }), expect.any(AbortSignal));
-      expect(screen.queryByText('Beta')).not.toBeInTheDocument();
-    });
   });
 });

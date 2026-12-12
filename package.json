@@ -13,9 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "generate": "npm run generate -w @ara/contracts",
-    "generate:check": "npm run generate && git diff --exit-code -- packages/contracts/src",
-    "dev:api": "npm run dev -w @ara/api"
+    "generate": "npm run generate --workspaces --if-present",
+    "generate:check": "npm run generate && git diff --exit-code -- \"*.gen.ts\"",
+    "dev:api": "npm run dev -w @ping/api"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^8.0.0",
