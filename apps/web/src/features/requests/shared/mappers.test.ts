@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { KNOWN_RISK_FLAGS, priorityLabel, priorityTone, RISK_FLAG, riskFlagDescription, riskFlagLabel, riskFlagTone, statusLabel, statusTone, typeLabel, requestUrgency } from './mappers';
+import {
+  KNOWN_RISK_FLAGS,
+  priorityLabel,
+  priorityTone,
+  RISK_FLAG,
+  riskFlagDescription,
+  riskFlagLabel,
+  riskFlagTone,
+  statusLabel,
+  statusTone,
+  typeLabel,
+  requestUrgency,
+} from './mappers';
 
 describe('mappers', () => {
   it('words and colors every known status', () => {

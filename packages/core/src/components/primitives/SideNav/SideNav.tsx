@@ -6,37 +6,30 @@ import type { SideNavItem, SideNavLinkProps, SideNavProps } from './SideNav.type
 const plainLink = (props: SideNavLinkProps) => <a {...props} />;
 
 /** Primary navigation as a vertical list: full (icon + label) or a compact icon rail. */
-export function SideNav({
-  label,
-  items,
-  variant = 'full',
-  header,
-  footer,
-  renderLink = plainLink,
-}: SideNavProps): ReactNode {
+export function SideNav({ label, items, variant = 'full', header, footer, renderLink = plainLink }: SideNavProps): ReactNode {
   const start = items.filter((item) => item.placement !== 'end');
   const end = items.filter((item) => item.placement === 'end');
 
   const list = (group: SideNavItem[], className: string | undefined) => (
     <ul className={className}>
       {group.map((item) => (
-          <li key={item.href}>
-            {renderLink({
-              href: item.href,
-              className: styles.link,
-              'aria-current': item.current ? 'page' : undefined,
-              children: (
-                <>
-                  {item.icon && (
-                    <span className={styles.icon} aria-hidden="true">
-                      {item.icon}
-                    </span>
-                  )}
-                  <span className={styles.label}>{item.label}</span>
-                </>
-              ),
-            })}
-          </li>
+        <li key={item.href}>
+          {renderLink({
+            href: item.href,
+            className: styles.link,
+            'aria-current': item.current ? 'page' : undefined,
+            children: (
+              <>
+                {item.icon && (
+                  <span className={styles.icon} aria-hidden="true">
+                    {item.icon}
+                  </span>
+                )}
+                <span className={styles.label}>{item.label}</span>
+              </>
+            ),
+          })}
+        </li>
       ))}
     </ul>
   );

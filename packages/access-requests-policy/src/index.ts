@@ -28,8 +28,7 @@ export const decisionOutcome = (decision: DecisionValue): DecisionOutcome => (de
 export const isDecidable = (request: HasStatus): boolean => request.status === 'PENDING';
 
 /** Whitespace-only counts as no justification. */
-export const normalizeJustification = (justification: string | null | undefined): string | undefined =>
-  justification?.trim() || undefined;
+export const normalizeJustification = (justification: string | null | undefined): string | undefined => justification?.trim() || undefined;
 
 /** DENY always needs a justification; APPROVE only on risk-flagged requests. */
 export const requiresJustification = (decision: DecisionValue, request: HasRiskFlags): boolean =>
@@ -37,7 +36,10 @@ export const requiresJustification = (decision: DecisionValue, request: HasRiskF
 
 export type DecisionValidation = { ok: true } | { ok: false; error: 'JUSTIFICATION_REQUIRED'; message: string };
 
-export function validateDecision(input: { decision: DecisionValue; justification?: string | null }, request: HasRiskFlags): DecisionValidation {
+export function validateDecision(
+  input: { decision: DecisionValue; justification?: string | null },
+  request: HasRiskFlags,
+): DecisionValidation {
   if (!requiresJustification(input.decision, request) || normalizeJustification(input.justification)) {
     return { ok: true };
   }

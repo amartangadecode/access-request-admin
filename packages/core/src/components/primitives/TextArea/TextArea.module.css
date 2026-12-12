@@ -30,7 +30,7 @@
       outline-offset: 0;
       border-color: var(--color-focus-ring);
     }
-    &[aria-invalid='true'] {
+    &[aria-invalid="true"] {
       border-color: var(--color-danger-fg);
     }
     &:disabled,

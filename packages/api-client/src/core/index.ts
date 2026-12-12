@@ -4,3 +4,5 @@ export { ApiError, isAbortError, isApiError } from './ApiError';
 export { call, toApiError } from './call';
 export { createServiceClient } from './createServiceClient';
 export type { ServiceClientOptions } from './createServiceClient';
+export { headersMiddleware, unauthorizedMiddleware } from './middleware';
+export type { Middleware } from './middleware';

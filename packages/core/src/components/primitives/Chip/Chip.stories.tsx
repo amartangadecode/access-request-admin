@@ -7,6 +7,7 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 export const Pressed: Story = { args: { pressed: true } };
+export const WithoutCount: Story = { args: { count: undefined, tone: 'danger' } };
 export const Tones: Story = {
   render: () => (
     <div style={{ display: 'flex', gap: 'var(--space-2)' }}>

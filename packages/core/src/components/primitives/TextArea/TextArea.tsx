@@ -21,13 +21,7 @@ export function TextArea({ label, hideLabel = false, description, error, id, cla
           {description}
         </p>
       )}
-      <textarea
-        {...rest}
-        id={fieldId}
-        className={styles.textarea}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-      />
+      <textarea {...rest} id={fieldId} className={styles.textarea} aria-invalid={error ? true : undefined} aria-describedby={describedBy} />
       <p id={errorId} className={styles.error}>
         {error}
       </p>

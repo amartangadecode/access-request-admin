@@ -2,7 +2,18 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { SideNav } from './SideNav';
 
 const Icon = ({ d }: { d: string }) => (
-  <svg viewBox="0 0 20 20" width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+  <svg
+    aria-hidden="true"
+    focusable="false"
+    viewBox="0 0 20 20"
+    width="100%"
+    height="100%"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d={d} />
   </svg>
 );
@@ -28,5 +39,10 @@ export const Default: Story = {};
 /** Hover or Tab onto an icon to see its label. */
 export const Rail: Story = { args: { variant: 'rail' } };
 export const WithoutIcons: Story = {
-  args: { items: [{ label: 'Resources', href: '#r', current: true }, { label: 'Settings', href: '#s' }] },
+  args: {
+    items: [
+      { label: 'Resources', href: '#r', current: true },
+      { label: 'Settings', href: '#s' },
+    ],
+  },
 };

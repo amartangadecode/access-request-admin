@@ -31,9 +31,7 @@ const columns: Column<Row>[] = [
 function Sortable(props: TableProps<Row>) {
   const [sort, setSort] = useState<SortState | undefined>(props.sort);
   const key = sort?.columnId as keyof Row | undefined;
-  const sorted = key
-    ? [...props.rows].sort((a, b) => a[key].localeCompare(b[key]) * (sort?.direction === 'desc' ? -1 : 1))
-    : props.rows;
+  const sorted = key ? [...props.rows].sort((a, b) => a[key].localeCompare(b[key]) * (sort?.direction === 'desc' ? -1 : 1)) : props.rows;
   return (
     <Table
       {...props}
@@ -74,7 +72,7 @@ export const LongText: Story = {
         id: 'r-4',
         name: 'Data Warehouse Reader',
         owner: 'Analytics',
-        notes: 'Needed for the quarter-end close. '.repeat(12) + 'averyveryverylongunbrokentokenthatmustwrapinsteadofoverflowing',
+        notes: `${'Needed for the quarter-end close. '.repeat(12)}averyveryverylongunbrokentokenthatmustwrapinsteadofoverflowing`,
         updatedAt: '2026-09-22',
       },
     ],

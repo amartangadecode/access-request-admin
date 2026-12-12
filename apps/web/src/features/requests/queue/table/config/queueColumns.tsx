@@ -5,7 +5,18 @@ import { DECISION, SORT_DIRECTION, SORT_KEY, type AccessRequest } from '@ping/ap
 import type { MouseEvent } from 'react';
 import type { RowStatusOverride } from '../../bulk/api';
 import { EMPTY, formatDate, orEmpty } from '@ping/core/format';
-import { priorityLabel, priorityTone, riskFlagLabel, riskFlagTone, statusLabel, statusTone, typeLabel, requestUrgency, URGENCY_LABEL, URGENCY_TONE } from '../../../shared/mappers';
+import {
+  priorityLabel,
+  priorityTone,
+  riskFlagLabel,
+  riskFlagTone,
+  statusLabel,
+  statusTone,
+  typeLabel,
+  requestUrgency,
+  URGENCY_LABEL,
+  URGENCY_TONE,
+} from '../../../shared/mappers';
 import styles from './queueColumns.module.css';
 
 interface ColumnDeps {

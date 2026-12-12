@@ -30,10 +30,11 @@ export function makeRequest(overrides: Partial<AccessRequest> = {}): AccessReque
   };
 }
 
-export const apiError = (code: ErrorCode | 'NETWORK', status?: number, message = `${code} message`) =>
-  new ApiError(code, message, status);
+export const apiError = (code: ErrorCode | 'NETWORK', status?: number, message = `${code} message`) => new ApiError(code, message, status);
 
-export function fakeClient(overrides: Partial<Record<keyof AccessRequestsClient, (...args: never[]) => unknown>> = {}): { [K in keyof AccessRequestsClient]: ReturnType<typeof vi.fn> } & AccessRequestsClient {
+export function fakeClient(
+  overrides: Partial<Record<keyof AccessRequestsClient, (...args: never[]) => unknown>> = {},
+): { [K in keyof AccessRequestsClient]: ReturnType<typeof vi.fn> } & AccessRequestsClient {
   return {
     listRequests: vi.fn(async () => ({ items: [], page: 1, pageSize: 25, total: 0 })),
     getRequest: vi.fn(),
@@ -60,7 +61,9 @@ export function renderWithServices(
   };
   // A fresh cache per test; no retries, so error states appear immediately.
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
-  const router: DataRouter | undefined = withRouter ? createMemoryRouter([{ path: '*', element: ui }], { initialEntries: [url] }) : undefined;
+  const router: DataRouter | undefined = withRouter
+    ? createMemoryRouter([{ path: '*', element: ui }], { initialEntries: [url] })
+    : undefined;
   return {
     ...render(
       <QueryClientProvider client={queryClient}>

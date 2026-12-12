@@ -35,6 +35,7 @@ function useDemoList(query: QueryTableState, fetcher: Fetcher): ListState<Resour
   const [state, setState] = useState<Omit<ListState<Resource>, 'refetch'>>({ data: undefined, status: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const key = JSON.stringify(query);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: story helper: `key` stands for the query, `attempt` forces a retry.
   useEffect(() => {
     const controller = new AbortController();
     setState((s) => ({ data: s.data, status: 'loading' }));
@@ -162,4 +163,3 @@ export const Interactive: Story = { render: () => <Demo fetcher={fakeServer(600)
 export const InitialLoading: Story = { render: () => <Demo fetcher={never} /> };
 export const ErrorState: Story = { render: () => <Demo fetcher={failing} /> };
 export const Empty: Story = { render: () => <Demo fetcher={fakeServer(200)} initial={{ ...initialState, filters: { search: 'zzz' } }} /> };
-

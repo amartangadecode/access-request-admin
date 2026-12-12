@@ -143,6 +143,7 @@ export function QueryTable<T>({
           <span className={styles.status}>
             <span className={styles.spinnerSlot} data-hidden={loading ? undefined : ''}>
               {/* The result announcement below speaks for loading; the spinner stays silent. */}
+              {/* biome-ignore lint/a11y/useValidAriaRole: role={undefined} is the Spinner's documented opt-out from being a live region. */}
               <Spinner size="sm" label={labels.loading} role={undefined} aria-hidden="true" />
             </span>
             {data && <span aria-hidden="true">{labels.results(data.total)}</span>}

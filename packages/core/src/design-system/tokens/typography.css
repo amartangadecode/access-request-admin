@@ -4,8 +4,8 @@
  * Fixed steps, not fluid: data tables should not change size with the viewport.
  */
 :root {
-  --font-family-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-family-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
 
   --font-size-xs: 0.75rem; /* 12px  meta: timestamps, IDs */
   --font-size-sm: 0.875rem; /* 14px  table cells, labels */

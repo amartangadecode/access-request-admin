@@ -43,8 +43,6 @@ describe('useDebouncedCallback', () => {
     expect(callback).not.toHaveBeenCalled();
   });
 
-
-
   it('calls the latest callback, not the one from the render that scheduled it', () => {
     const { result, rerender, callback } = setup();
     const latest = vi.fn();

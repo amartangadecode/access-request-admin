@@ -20,8 +20,7 @@ export interface DecisionContext {
   now: () => Date;
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 const isVersion = (value: unknown): value is number => Number.isInteger(value) && (value as number) >= 1;
 

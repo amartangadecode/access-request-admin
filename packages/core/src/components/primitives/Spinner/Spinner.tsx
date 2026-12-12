@@ -9,14 +9,7 @@ import type { SpinnerProps } from './Spinner.types';
  * readers hear the label once; pass role={undefined} when another live region
  * already announces the outcome.
  */
-export function Spinner({
-  label,
-  showLabel = false,
-  labelPosition = 'end',
-  size = 'md',
-  className,
-  ...rest
-}: SpinnerProps): ReactNode {
+export function Spinner({ label, showLabel = false, labelPosition = 'end', size = 'md', className, ...rest }: SpinnerProps): ReactNode {
   return (
     <span role="status" {...rest} className={cx(styles.root, className)} data-size={size} data-label-position={labelPosition}>
       <svg className={styles.ring} viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">

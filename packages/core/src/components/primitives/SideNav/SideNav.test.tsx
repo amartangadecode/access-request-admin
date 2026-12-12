@@ -50,8 +50,16 @@ describe('SideNav', () => {
     );
     const lists = screen.getAllByRole('list');
     expect(lists).toHaveLength(2);
-    expect(within(lists[0]!).getAllByRole('link').map((l) => l.textContent)).toEqual(['Requests', 'Reports']);
-    expect(within(lists[1]!).getAllByRole('link').map((l) => l.textContent)).toEqual(['Profile']);
+    expect(
+      within(lists[0]!)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Requests', 'Reports']);
+    expect(
+      within(lists[1]!)
+        .getAllByRole('link')
+        .map((l) => l.textContent),
+    ).toEqual(['Profile']);
   });
 
   it('renders a single list when no item is placed at the end', () => {
@@ -75,8 +83,20 @@ describe('SideNav', () => {
   });
 
   it('renders links through renderLink when given', () => {
-    render(<SideNav label="Main" items={items} renderLink={({ children, ...rest }) => <a {...rest} data-router="">{children}</a>} />);
-    screen.getAllByRole('link').forEach((link) => expect(link).toHaveAttribute('data-router'));
+    render(
+      <SideNav
+        label="Main"
+        items={items}
+        renderLink={({ children, ...rest }) => (
+          <a {...rest} data-router="">
+            {children}
+          </a>
+        )}
+      />,
+    );
+    screen.getAllByRole('link').forEach((link) => {
+      expect(link).toHaveAttribute('data-router');
+    });
   });
 
   it('is operable with Tab in order', async () => {

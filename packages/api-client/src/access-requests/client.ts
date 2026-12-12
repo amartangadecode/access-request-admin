@@ -19,16 +19,11 @@ export interface CallOptions {
   signal?: AbortSignal;
 }
 
-export interface DecideOptions extends CallOptions {
-  /** Sent as X-Actor; stand-in for the authenticated user. */
-  actor?: string;
-}
-
 export interface AccessRequestsClient {
   listRequests(query?: ListRequestsQuery, options?: CallOptions): Promise<RequestPage>;
   getRequest(requestId: string, options?: CallOptions): Promise<AccessRequest>;
-  decide(requestId: string, body: DecisionBody, options?: DecideOptions): Promise<AccessRequest>;
-  bulkDecide(body: BulkDecisionBody, options?: DecideOptions): Promise<BulkDecisionResponse>;
+  decide(requestId: string, body: DecisionBody, options?: CallOptions): Promise<AccessRequest>;
+  bulkDecide(body: BulkDecisionBody, options?: CallOptions): Promise<BulkDecisionResponse>;
 }
 
 /**
@@ -37,7 +32,6 @@ export interface AccessRequestsClient {
  */
 export function createAccessRequestsClient(options: ServiceClientOptions): AccessRequestsClient {
   const http = createServiceClient<paths>(options);
-  const actorHeader = (actor?: string) => (actor ? { 'X-Actor': actor } : undefined);
 
   return {
     listRequests: (query = {}, { signal } = {}) => call(http.GET('/requests', { params: { query }, signal }), ERROR_CODES),
@@ -45,18 +39,11 @@ export function createAccessRequestsClient(options: ServiceClientOptions): Acces
     getRequest: (requestId, { signal } = {}) =>
       call(http.GET('/requests/{requestId}', { params: { path: { requestId } }, signal }), ERROR_CODES),
 
-    decide: (requestId, body, { signal, actor } = {}) =>
-      call(
-        http.POST('/requests/{requestId}/decision', {
-          params: { path: { requestId }, header: actorHeader(actor) },
-          body,
-          signal,
-        }),
-        ERROR_CODES,
-      ),
+    // Who decides (X-Actor) is added by the app's middleware, like any identity header.
+    decide: (requestId, body, { signal } = {}) =>
+      call(http.POST('/requests/{requestId}/decision', { params: { path: { requestId } }, body, signal }), ERROR_CODES),
 
-    bulkDecide: (body, { signal, actor } = {}) =>
-      call(http.POST('/requests/bulk-decision', { params: { header: actorHeader(actor) }, body, signal }), ERROR_CODES),
+    bulkDecide: (body, { signal } = {}) => call(http.POST('/requests/bulk-decision', { body, signal }), ERROR_CODES),
   };
 }
 

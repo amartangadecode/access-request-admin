@@ -5,7 +5,7 @@ import type { DialogProps } from './Dialog.types';
 /**
  * Modal dialog on the native <dialog> element: showModal() gives the focus
  * trap, Esc handling and an inert background for free. Focus returns to the
- * element that had it before opening.
+ * element that had it before opening; `initialFocus` picks where it starts.
  */
 export function Dialog({
   open,
@@ -16,6 +16,7 @@ export function Dialog({
   footer,
   closeLabel,
   dismissible = true,
+  initialFocus,
 }: DialogProps): ReactNode {
   const ref = useRef<HTMLDialogElement>(null);
   const returnFocusTo = useRef<HTMLElement | null>(null);
@@ -28,11 +29,13 @@ export function Dialog({
     if (open && !dialog.open) {
       returnFocusTo.current = document.activeElement as HTMLElement | null;
       dialog.showModal();
+      // After showModal(): its own focusing steps would override an earlier focus.
+      initialFocus?.current?.focus();
     } else if (!open && dialog.open) {
       dialog.close();
       returnFocusTo.current?.focus();
     }
-  }, [open]);
+  }, [open, initialFocus]);
 
   // Unmounting while open must also hand focus back.
   useEffect(() => () => returnFocusTo.current?.focus(), []);
@@ -47,6 +50,7 @@ export function Dialog({
   };
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the backdrop click is a mouse shortcut; Esc is the keyboard equivalent (onCancel).
     <dialog
       ref={ref}
       className={styles.dialog}

@@ -70,14 +70,21 @@ const compareBy: Record<SortKey, (a: AccessRequest, b: AccessRequest) => number>
   priority: (a, b) => priorityRank(a.priority) - priorityRank(b.priority),
 };
 
+/** Lower case without accents, so "tomas" finds "Tomás" (and "TOMÁS" finds "Tomas"). */
+const searchable = (text: string): string =>
+  text
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .toLocaleLowerCase();
+
 function matches(record: AccessRequest, query: ListQuery): boolean {
   if (query.status && record.status !== query.status) return false;
   if (query.type && record.type !== query.type) return false;
   if (query.riskFlag && !(record.riskFlags ?? []).includes(query.riskFlag)) return false;
   if (query.search) {
-    const needle = query.search.toLocaleLowerCase();
+    const needle = searchable(query.search);
     const haystack = [record.requester.name, record.resource.name, record.requestId];
-    if (!haystack.some((field) => field.toLocaleLowerCase().includes(needle))) return false;
+    if (!haystack.some((field) => searchable(field).includes(needle))) return false;
   }
   return true;
 }

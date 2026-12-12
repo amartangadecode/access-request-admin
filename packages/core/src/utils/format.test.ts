@@ -27,6 +27,8 @@ describe('humanize', () => {
 describe('formatDate', () => {
   it('formats a calendar date without shifting it across time zones', () => {
     expect(formatDate('2026-09-15', 'en-US')).toBe('Sep 15, 2026');
+    // Two-digit day: every date has the same shape.
+    expect(formatDate('2026-10-01', 'en-US')).toBe('Oct 01, 2026');
   });
 
   it('shows EMPTY for a missing date and the raw value for a malformed one', () => {

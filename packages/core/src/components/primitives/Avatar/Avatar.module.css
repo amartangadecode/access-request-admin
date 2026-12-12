@@ -12,7 +12,7 @@
     font-weight: var(--font-weight-semibold);
     line-height: 1;
 
-    &[data-size='sm'] {
+    &[data-size="sm"] {
       width: 1.5rem;
       height: 1.5rem;
     }

@@ -7,7 +7,13 @@ import { apiError, deferred, fakeClient, makeRequest, renderWithServices } from 
 import { DecisionDialog } from './DecisionDialog';
 
 /** Mirrors how the panel owns the record: refresh replaces it, so the dialog sees the new version. */
-function Harness(props: { initial: AccessRequest; decision: DecisionValue; latest?: AccessRequest; onDecided?: (r: AccessRequest) => void; onClose?: () => void }) {
+function Harness(props: {
+  initial: AccessRequest;
+  decision: DecisionValue;
+  latest?: AccessRequest;
+  onDecided?: (r: AccessRequest) => void;
+  onClose?: () => void;
+}) {
   const [request, setRequest] = useState(props.initial);
   return (
     <DecisionDialog
@@ -23,7 +29,9 @@ function Harness(props: { initial: AccessRequest; decision: DecisionValue; lates
   );
 }
 
-function setup(opts: { request?: AccessRequest; decision?: DecisionValue; latest?: AccessRequest; decide?: (...args: never[]) => unknown } = {}) {
+function setup(
+  opts: { request?: AccessRequest; decision?: DecisionValue; latest?: AccessRequest; decide?: (...args: never[]) => unknown } = {},
+) {
   const request = opts.request ?? makeRequest({ requestId: 'ar-1' });
   const client = fakeClient(opts.decide ? { decide: opts.decide } : {});
   const onDecided = vi.fn();
@@ -67,11 +75,11 @@ describe('DecisionDialog: validation mirrors the server', () => {
     expect(screen.getByRole('textbox', { name: 'Justification (optional)' })).toBeInTheDocument();
   });
 
-  it('approving an unflagged request without a justification is sent, with the current version and actor', async () => {
+  it('approving an unflagged request without a justification is sent, with the current version', async () => {
     const decide = vi.fn(async () => makeRequest({ status: 'APPROVED', version: 4 }));
     const { user, submitButton } = setup({ decision: 'APPROVE', request: makeRequest({ requestId: 'ar-9', version: 3 }), decide });
     await user.click(submitButton());
-    expect(decide).toHaveBeenCalledWith('ar-9', { decision: 'APPROVE', justification: undefined, version: 3 }, { actor: 'Test Reviewer' });
+    expect(decide).toHaveBeenCalledWith('ar-9', { decision: 'APPROVE', justification: undefined, version: 3 });
   });
 
   it('typing clears the field error', async () => {

@@ -13,7 +13,7 @@
     }
 
     /* Accent on the selected-row background misses AA contrast; use body text there. */
-    [aria-current='true'] & {
+    [aria-current="true"] & {
       color: var(--color-text);
       text-decoration: underline;
     }
@@ -44,5 +44,4 @@
     flex-wrap: wrap;
     gap: var(--space-1);
   }
-
 }

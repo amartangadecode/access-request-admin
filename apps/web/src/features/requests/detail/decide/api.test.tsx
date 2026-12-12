@@ -20,12 +20,12 @@ function setup<T>(hook: () => T, client: ReturnType<typeof fakeClient>) {
 }
 
 describe('useDecideRequest', () => {
-  it('sends the decision as the current user, caches the server record and refreshes request data', async () => {
+  it('sends the decision, caches the server record and refreshes request data', async () => {
     const updated = makeRequest({ requestId: 'ar-1', status: 'APPROVED', version: 2 });
     const client = fakeClient({ decide: vi.fn(async () => updated) });
     const { result, queryClient, invalidate } = setup(() => useDecideRequest(), client);
     await act(() => result.current.mutateAsync({ requestId: 'ar-1', body: { decision: 'APPROVE', version: 1 } }));
-    expect(client.decide).toHaveBeenCalledWith('ar-1', { decision: 'APPROVE', version: 1 }, { actor: 'Test Reviewer' });
+    expect(client.decide).toHaveBeenCalledWith('ar-1', { decision: 'APPROVE', version: 1 });
     expect(queryClient.getQueryData(requestKeys.detail('ar-1'))).toEqual(updated);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: requestKeys.all });
   });
@@ -33,7 +33,9 @@ describe('useDecideRequest', () => {
   it('on failure passes the error to the caller and leaves the cache alone', async () => {
     const client = fakeClient({ decide: vi.fn(async () => Promise.reject(apiError('STALE_VERSION', 409))) });
     const { result, queryClient, invalidate } = setup(() => useDecideRequest(), client);
-    await expect(act(() => result.current.mutateAsync({ requestId: 'ar-1', body: { decision: 'DENY', justification: 'x', version: 1 } }))).rejects.toMatchObject({ code: 'STALE_VERSION' });
+    await expect(
+      act(() => result.current.mutateAsync({ requestId: 'ar-1', body: { decision: 'DENY', justification: 'x', version: 1 } })),
+    ).rejects.toMatchObject({ code: 'STALE_VERSION' });
     expect(queryClient.getQueryData(requestKeys.detail('ar-1'))).toBeUndefined();
     expect(invalidate).not.toHaveBeenCalled();
   });

@@ -22,7 +22,9 @@ describe('applyChange', () => {
   });
 
   it('drops unset and empty filters', () => {
-    expect(applyChange(base, { type: 'filters', filters: { status: undefined, search: '', type: 'GRANT' } }).filters).toEqual({ type: 'GRANT' });
+    expect(applyChange(base, { type: 'filters', filters: { status: undefined, search: '', type: 'GRANT' } }).filters).toEqual({
+      type: 'GRANT',
+    });
   });
 });
 
@@ -44,17 +46,31 @@ describe('toRequest', () => {
         page: 2,
         pageSize: 25,
       }),
-    ).toEqual({ status: 'PENDING', type: undefined, riskFlag: undefined, search: 'pay', sortBy: 'dueDate', sortDir: 'asc', page: 2, pageSize: 25 });
+    ).toEqual({
+      status: 'PENDING',
+      type: undefined,
+      riskFlag: undefined,
+      search: 'pay',
+      sortBy: 'dueDate',
+      sortDir: 'asc',
+      page: 2,
+      pageSize: 25,
+    });
   });
 });
 
 const read = (search: string) => readQueryState(new URLSearchParams(search), QUEUE_QUERY_CONFIG);
-const write = (query: QueueQuery, current = '') => setParams(new URLSearchParams(current), toQueryParams(query, QUEUE_QUERY_CONFIG)).toString();
+const write = (query: QueueQuery, current = '') =>
+  setParams(new URLSearchParams(current), toQueryParams(query, QUEUE_QUERY_CONFIG)).toString();
 
 describe('queue query from the URL', () => {
   it('an empty URL is the triage default: pending, most urgent first, 10 per page', () => {
     expect(read('')).toEqual(DEFAULT_QUEUE_QUERY);
-    expect(DEFAULT_QUEUE_QUERY).toMatchObject({ filters: { status: 'PENDING' }, sort: { columnId: 'dueDate', direction: 'asc' }, pageSize: 10 });
+    expect(DEFAULT_QUEUE_QUERY).toMatchObject({
+      filters: { status: 'PENDING' },
+      sort: { columnId: 'dueDate', direction: 'asc' },
+      pageSize: 10,
+    });
   });
 
   it('reads every part of a valid URL', () => {

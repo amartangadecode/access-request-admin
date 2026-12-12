@@ -7,7 +7,15 @@ import { URGENCY, dueUrgency, type DueUrgency } from '@ping/core/date';
 import { humanize } from '@ping/core/format';
 import type { BadgeTone } from '@ping/core/primitives/Badge';
 import { isDecidable } from '@ping/access-requests-policy';
-import { PRIORITY, REQUEST_STATUS, REQUEST_TYPE, type Priority, type RequestStatus, type AccessRequest, type RequestType } from '@ping/api-client/access-requests';
+import {
+  PRIORITY,
+  REQUEST_STATUS,
+  REQUEST_TYPE,
+  type Priority,
+  type RequestStatus,
+  type AccessRequest,
+  type RequestType,
+} from '@ping/api-client/access-requests';
 
 export const STATUS_LABEL: Record<RequestStatus, string> = {
   [REQUEST_STATUS.PENDING]: 'Pending',
@@ -26,7 +34,11 @@ export const STATUS_TONE: Record<RequestStatus, BadgeTone> = {
 export const TYPE_LABEL: Record<RequestType, string> = { [REQUEST_TYPE.GRANT]: 'Grant', [REQUEST_TYPE.REVOKE]: 'Revoke' };
 
 export const PRIORITY_LABEL: Record<Priority, string> = { [PRIORITY.LOW]: 'Low', [PRIORITY.NORMAL]: 'Normal', [PRIORITY.HIGH]: 'High' };
-export const PRIORITY_TONE: Record<Priority, BadgeTone> = { [PRIORITY.LOW]: 'neutral', [PRIORITY.NORMAL]: 'neutral', [PRIORITY.HIGH]: 'warning' };
+export const PRIORITY_TONE: Record<Priority, BadgeTone> = {
+  [PRIORITY.LOW]: 'neutral',
+  [PRIORITY.NORMAL]: 'neutral',
+  [PRIORITY.HIGH]: 'warning',
+};
 
 /*
  * Risk flags and history events are open sets in the contract (`type: string`;
@@ -49,7 +61,7 @@ const RISK_FLAG_DESCRIPTION: Record<string, string> = {
 };
 
 /**
- * Flags the product has copy for, used for the risk filter and overview. The
+ * Flags the product has copy for, used for the risk filter and the quick views. The
  * data may carry others; those are still shown (humanized), never dropped.
  */
 export const KNOWN_RISK_FLAGS = Object.keys(RISK_FLAG_LABEL) as (keyof typeof RISK_FLAG_LABEL)[];
@@ -68,7 +80,8 @@ const HISTORY_EVENT_LABEL: Record<string, string> = {
 
 export const riskFlagLabel = (flag: string): string => (RISK_FLAG_LABEL as Record<string, string>)[flag] ?? humanize(flag);
 export const riskFlagDescription = (flag: string): string | undefined => RISK_FLAG_DESCRIPTION[flag];
-export const riskFlagTone = (flag: string): BadgeTone => (flag === RISK_FLAG.SOD_CONFLICT ? 'danger' : flag in RISK_FLAG_LABEL ? 'warning' : 'neutral');
+export const riskFlagTone = (flag: string): BadgeTone =>
+  flag === RISK_FLAG.SOD_CONFLICT ? 'danger' : flag in RISK_FLAG_LABEL ? 'warning' : 'neutral';
 
 export const statusLabel = (status: string): string => STATUS_LABEL[status as RequestStatus] ?? humanize(status);
 export const statusTone = (status: string): BadgeTone => STATUS_TONE[status as RequestStatus] ?? 'neutral';

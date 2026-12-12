@@ -131,11 +131,11 @@
     border-radius: var(--radius-lg);
     font-size: var(--font-size-sm);
 
-    &[data-tone='success'] {
+    &[data-tone="success"] {
       background: var(--color-success-bg);
       color: var(--color-success-fg);
     }
-    &[data-tone='danger'] {
+    &[data-tone="danger"] {
       background: var(--color-danger-bg);
       color: var(--color-danger-fg);
     }
@@ -180,7 +180,7 @@
   }
 
   /* Loading: fill the available height (the drawer body) and centre the spinner both ways. */
-  .root[aria-busy='true'] {
+  .root[aria-busy="true"] {
     height: 100%;
   }
 
@@ -236,14 +236,14 @@
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 22rem;
-    grid-template-areas: 'main aside';
+    grid-template-areas: "main aside";
     gap: var(--space-10, 2.5rem);
     align-items: start;
     margin-top: var(--space-8);
 
     @media (max-width: 64em) {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-areas: 'aside' 'main';
+      grid-template-areas: "aside" "main";
     }
   }
 

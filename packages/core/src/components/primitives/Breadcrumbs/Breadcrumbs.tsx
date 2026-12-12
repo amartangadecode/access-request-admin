@@ -10,6 +10,7 @@ export function Breadcrumbs({ label, items, renderLink = plainLink }: Breadcrumb
     <nav aria-label={label}>
       <ol className={styles.list}>
         {items.map((item, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: a trail is a fixed, ordered path; position is its identity.
           <li key={index} className={styles.item}>
             {item.href ? (
               renderLink({ href: item.href, className: styles.link, children: item.label })

@@ -53,7 +53,7 @@
       color: var(--color-text);
       background: var(--color-bg-subtle);
     }
-    &[aria-current='page'] {
+    &[aria-current="page"] {
       color: var(--color-accent);
       background: var(--color-bg-subtle);
     }
@@ -64,7 +64,6 @@
     align-items: center;
     gap: var(--space-2);
   }
-
 
   .userName {
     font-size: var(--font-size-sm);

@@ -95,12 +95,16 @@ describe('Pagination', () => {
 
     it.each([7, 0])('disables all navigation when everything fits on one page (total %i)', (total) => {
       const { button } = setup({ page: 1, total });
-      ['First page', 'Previous page', 'Next page', 'Last page'].forEach((name) => expect(button(name)).toBeDisabled());
+      ['First page', 'Previous page', 'Next page', 'Last page'].forEach((name) => {
+        expect(button(name)).toBeDisabled();
+      });
     });
 
     it('disables every control when disabled is set', () => {
       setup({ disabled: true });
-      screen.getAllByRole('button').forEach((b) => expect(b).toBeDisabled());
+      screen.getAllByRole('button').forEach((b) => {
+        expect(b).toBeDisabled();
+      });
       expect(screen.getByRole('combobox')).toBeDisabled();
     });
   });

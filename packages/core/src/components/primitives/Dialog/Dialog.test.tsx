@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Dialog } from './Dialog';
 
@@ -26,6 +26,15 @@ function Harness({ dismissible = true, onClose = vi.fn() }: { dismissible?: bool
         <input aria-label="Reason" autoFocus />
       </Dialog>
     </>
+  );
+}
+
+function WithField() {
+  const field = useRef<HTMLTextAreaElement>(null);
+  return (
+    <Dialog open onClose={() => {}} title="Decide" closeLabel="Close dialog" initialFocus={field}>
+      <textarea ref={field} aria-label="Justification" />
+    </Dialog>
   );
 }
 
@@ -78,5 +87,10 @@ describe('Dialog', () => {
     fireEvent.click(screen.getByRole('dialog'));
     expect(screen.getByRole('button', { name: 'Close' })).toBeDisabled();
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('focuses initialFocus once open', () => {
+    render(<WithField />);
+    expect(screen.getByRole('textbox', { name: 'Justification' })).toHaveFocus();
   });
 });

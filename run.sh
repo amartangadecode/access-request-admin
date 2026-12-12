@@ -19,7 +19,8 @@ export API_PORT="${API_PORT:-4000}"
 # Demo default: a short delay so skeletons, spinners and busy states can be seen.
 export API_LATENCY_MS="${API_LATENCY_MS:-800}"
 export WEB_PORT="${WEB_PORT:-5173}"
-export VITE_API_URL="${VITE_API_URL:-http://localhost:${API_PORT}}"
+# The dashboard calls /api on its own origin; Vite forwards it to the API.
+export API_PROXY_TARGET="${API_PROXY_TARGET:-http://localhost:${API_PORT}}"
 
 pids=()
 cleanup() { kill "${pids[@]}" 2>/dev/null || true; }

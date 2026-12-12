@@ -120,14 +120,15 @@ export function Menu({
       >
         {trigger}
         {showIndicator && (
-        <svg className={styles.chevron} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
-          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+          <svg className={styles.chevron} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         )}
       </button>
       {open && (
         <ul
           id={menuId}
+          // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the ARIA menu pattern: a list of menuitems, with roving focus handled here.
           role="menu"
           aria-labelledby={triggerId}
           className={styles.menu}

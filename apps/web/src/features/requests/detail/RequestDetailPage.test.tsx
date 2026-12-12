@@ -32,7 +32,10 @@ describe('RequestDetailPage (full page)', () => {
   });
 
   it('opened from the queue: "Back to requests" returns to that view, and there is no breadcrumb', async () => {
-    renderApp({ pathname: '/requests/ar-9', state: { queueSearch: 'status=DENIED&page=2' } }, fakeClient({ getRequest: vi.fn(async () => pending) }));
+    renderApp(
+      { pathname: '/requests/ar-9', state: { queueSearch: 'status=DENIED&page=2' } },
+      fakeClient({ getRequest: vi.fn(async () => pending) }),
+    );
     expect(await screen.findByRole('link', { name: 'Back to requests' })).toHaveAttribute('href', '/requests?status=DENIED&page=2');
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).not.toBeInTheDocument();
   });

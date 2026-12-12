@@ -7,7 +7,12 @@ import { ServicesProvider } from '../../../../app/services';
 import { deferred, fakeClient, makeRequest } from '../../../../../test/fixtures';
 import { useRequestsList } from './api';
 
-const query = (page: number): QueueQuery => ({ filters: { status: 'PENDING' }, sort: { columnId: 'dueDate', direction: 'asc' }, page, pageSize: 10 });
+const query = (page: number): QueueQuery => ({
+  filters: { status: 'PENDING' },
+  sort: { columnId: 'dueDate', direction: 'asc' },
+  page,
+  pageSize: 10,
+});
 
 function setup(listRequests: (...args: never[]) => unknown) {
   const client = fakeClient({ listRequests });
@@ -56,7 +61,10 @@ describe('useRequestsList', () => {
   });
 
   it('reports errors, and refetch retries the same query', async () => {
-    const listRequests = vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValueOnce({ items: [], page: 1, pageSize: 10, total: 0 });
+    const listRequests = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('down'))
+      .mockResolvedValueOnce({ items: [], page: 1, pageSize: 10, total: 0 });
     const { result } = setup(listRequests);
     await waitFor(() => expect(result.current.status).toBe('error'));
     act(() => result.current.refetch());
@@ -64,4 +72,3 @@ describe('useRequestsList', () => {
     expect(listRequests).toHaveBeenCalledTimes(2);
   });
 });
-

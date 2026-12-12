@@ -2,7 +2,6 @@
 import { BULK_OUTCOME, type BulkDecisionBody, type BulkDecisionResponse, type DecisionValue } from '@ping/api-client/access-requests';
 import { useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { currentUser } from '../../../../app/currentUser';
 import { useServices } from '../../../../app/services';
 import { requestKeys } from '../../shared/requestKeys';
 
@@ -24,7 +23,7 @@ export function useBulkDecide() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: BULK_DECIDE_KEY,
-    mutationFn: (body: BulkDecisionBody) => accessRequests.bulkDecide(body, { actor: currentUser.name }),
+    mutationFn: (body: BulkDecisionBody) => accessRequests.bulkDecide(body),
     onSettled: () => queryClient.invalidateQueries({ queryKey: requestKeys.all }),
   });
 }
@@ -38,7 +37,11 @@ export function useBulkDecide() {
 export function useBulkRowStatus(): ReadonlyMap<string, RowStatusOverride> {
   const [latest] = useMutationState({
     filters: { mutationKey: BULK_DECIDE_KEY },
-    select: (m) => ({ status: m.state.status, body: m.state.variables as BulkDecisionBody | undefined, data: m.state.data as BulkDecisionResponse | undefined }),
+    select: (m) => ({
+      status: m.state.status,
+      body: m.state.variables as BulkDecisionBody | undefined,
+      data: m.state.data as BulkDecisionResponse | undefined,
+    }),
   }).slice(-1);
 
   return useMemo(() => {
@@ -47,7 +50,9 @@ export function useBulkRowStatus(): ReadonlyMap<string, RowStatusOverride> {
     // TanStack's own mutation statuses.
     if (latest.status === 'pending') return new Map(latest.body.items.map((i) => [i.requestId, { decision, confirmed: false }]));
     if (latest.status === 'success' && latest.data)
-      return new Map(latest.data.results.filter((r) => r.outcome === BULK_OUTCOME.SUCCESS).map((r) => [r.requestId, { decision, confirmed: true }]));
+      return new Map(
+        latest.data.results.filter((r) => r.outcome === BULK_OUTCOME.SUCCESS).map((r) => [r.requestId, { decision, confirmed: true }]),
+      );
     return new Map();
   }, [latest?.status, latest?.body, latest?.data]);
 }

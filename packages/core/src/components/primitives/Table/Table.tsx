@@ -37,6 +37,8 @@ export function Table<T>({
 
   return (
     // Focusable and named so keyboard users can scroll it when it overflows.
+    // biome-ignore lint/a11y/useSemanticElements: a labelled scroll container, not page content; focusable so keyboard users can scroll it (WCAG 2.1.1, axe scrollable-region-focusable).
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: same reason: keyboard users must be able to scroll a wide table.
     <div className={styles.scroll} role="region" aria-label={caption} tabIndex={0}>
       <table className={styles.table} data-density={density}>
         <caption className={hideCaption ? utilities.visuallyHidden : styles.caption}>{caption}</caption>

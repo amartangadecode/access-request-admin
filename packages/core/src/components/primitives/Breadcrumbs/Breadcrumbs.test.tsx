@@ -20,7 +20,17 @@ describe('Breadcrumbs', () => {
   });
 
   it('renders links through renderLink when given', () => {
-    render(<Breadcrumbs label="Breadcrumb" items={items} renderLink={({ children, ...rest }) => <a {...rest} data-router="">{children}</a>} />);
+    render(
+      <Breadcrumbs
+        label="Breadcrumb"
+        items={items}
+        renderLink={({ children, ...rest }) => (
+          <a {...rest} data-router="">
+            {children}
+          </a>
+        )}
+      />,
+    );
     expect(screen.getByRole('link', { name: 'Requests' })).toHaveAttribute('data-router');
   });
 

@@ -194,11 +194,27 @@ describe('QueryTable', () => {
     const { view } = setup();
     await expectNoA11yViolations(view.container);
     view.rerender(
-      <QueryTable caption="Items" columns={columns} getRowId={(r) => r.id} state={state} onChange={() => {}} list={list({ data: undefined, status: 'loading' })} labels={labels} />,
+      <QueryTable
+        caption="Items"
+        columns={columns}
+        getRowId={(r) => r.id}
+        state={state}
+        onChange={() => {}}
+        list={list({ data: undefined, status: 'loading' })}
+        labels={labels}
+      />,
     );
     await expectNoA11yViolations(view.container);
     view.rerender(
-      <QueryTable caption="Items" columns={columns} getRowId={(r) => r.id} state={state} onChange={() => {}} list={list({ status: 'error', data: undefined })} labels={labels} />,
+      <QueryTable
+        caption="Items"
+        columns={columns}
+        getRowId={(r) => r.id}
+        state={state}
+        onChange={() => {}}
+        list={list({ status: 'error', data: undefined })}
+        labels={labels}
+      />,
     );
     await expectNoA11yViolations(view.container);
   });

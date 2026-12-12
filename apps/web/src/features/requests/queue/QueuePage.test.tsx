@@ -6,7 +6,9 @@ import { QueuePage } from './QueuePage';
 
 describe('QueuePage', () => {
   it('loads pending requests, most urgent first, 10 per page by default', async () => {
-    const client = fakeClient({ listRequests: vi.fn(async () => ({ items: [makeRequest({ requestId: 'ar-1' })], page: 1, pageSize: 25, total: 1 })) });
+    const client = fakeClient({
+      listRequests: vi.fn(async () => ({ items: [makeRequest({ requestId: 'ar-1' })], page: 1, pageSize: 25, total: 1 })),
+    });
     renderWithServices(<QueuePage />, { accessRequests: client });
     expect(await screen.findByRole('link', { name: 'ar-1' })).toBeInTheDocument();
     expect(client.listRequests).toHaveBeenCalledWith(
@@ -16,7 +18,13 @@ describe('QueuePage', () => {
   });
 
   it('shows "—" for missing optional fields and renders unknown risk flags', async () => {
-    const odd = makeRequest({ requestId: 'ar-2', requester: { name: 'Bot' }, resource: { name: 'X' }, dueDate: undefined, riskFlags: ['BRAND_NEW_FLAG'] });
+    const odd = makeRequest({
+      requestId: 'ar-2',
+      requester: { name: 'Bot' },
+      resource: { name: 'X' },
+      dueDate: undefined,
+      riskFlags: ['BRAND_NEW_FLAG'],
+    });
     const client = fakeClient({ listRequests: vi.fn(async () => ({ items: [odd], page: 1, pageSize: 25, total: 1 })) });
     renderWithServices(<QueuePage />, { accessRequests: client });
     const row = (await screen.findByRole('link', { name: 'ar-2' })).closest('tr')!;
@@ -31,7 +39,12 @@ describe('QueuePage', () => {
       listRequests: vi.fn(async () => ({ items: [current], page: 1, pageSize: 25, total: 1 })),
       getRequest: vi.fn(async () => current),
       decide: vi.fn(async () => {
-        current = { ...current, status: 'APPROVED' as const, version: 2, decision: { outcome: 'APPROVED' as const, decidedBy: 'Test Reviewer', decidedAt: '2026-09-20T10:00:00Z' } };
+        current = {
+          ...current,
+          status: 'APPROVED' as const,
+          version: 2,
+          decision: { outcome: 'APPROVED' as const, decidedBy: 'Test Reviewer', decidedAt: '2026-09-20T10:00:00Z' },
+        };
         return current;
       }),
     });
@@ -47,12 +60,8 @@ describe('QueuePage', () => {
     await user.click(within(screen.getByRole('dialog', { name: 'Approve ar-3' })).getByRole('button', { name: 'Approve' }));
     await waitFor(() => expect(within(panel).queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument());
     expect(within(panel).getAllByText('Approved').length).toBeGreaterThan(0);
-    // The queue page refetched once after the decision (overview count calls use pageSize 1)…
-    const pageCalls = client.listRequests.mock.calls.filter(([q]) => (q as { pageSize?: number }).pageSize !== 1);
-    expect(pageCalls).toHaveLength(2);
-    // …and the overview counts refreshed too.
-    const countCalls = client.listRequests.mock.calls.filter(([q]) => (q as { pageSize?: number }).pageSize === 1);
-    expect(countCalls.length).toBeGreaterThan(5);
+    // The queue page refetched once after the decision, and nothing else is listed.
+    expect(client.listRequests).toHaveBeenCalledTimes(2);
   });
 
   it('a cancelled request has no decision actions', async () => {
@@ -81,42 +90,21 @@ describe('QueuePage', () => {
     expect(await screen.findByRole('dialog', { name: 'Requests / ar-5' })).toBeInTheDocument();
   });
 
-  describe('queue overview', () => {
-    const counting = () =>
-      fakeClient({
-        listRequests: vi.fn(async (query: { pageSize?: number; riskFlag?: string }) => {
-          if (query.pageSize === 1) return { items: [], page: 1, pageSize: 1, total: query.riskFlag === 'SOD_CONFLICT' ? 4 : query.riskFlag ? 0 : 20 };
-          return { items: [], page: 1, pageSize: 10, total: 0 };
-        }),
-      });
-
-    it('shows pending and per-risk counts from pageSize=1 queries, using only contract filters', async () => {
-      const client = counting();
-      renderWithServices(<QueuePage />, { accessRequests: client });
-      const group = screen.getByRole('group', { name: 'Queue overview' });
-      expect(await within(group).findByRole('button', { name: 'Pending 20' })).toHaveAttribute('aria-pressed', 'true');
-      expect(within(group).getByRole('button', { name: 'SoD conflict 4' })).toHaveAttribute('aria-pressed', 'false');
-      expect(client.listRequests).toHaveBeenCalledWith({ status: 'PENDING', riskFlag: 'SOD_CONFLICT', pageSize: 1 }, expect.anything());
+  describe('quick views', () => {
+    it('the default queue is the "All pending" view', async () => {
+      renderWithServices(<QueuePage />);
+      const group = screen.getByRole('group', { name: 'Quick views' });
+      expect(within(group).getByRole('button', { name: 'All pending' })).toHaveAttribute('aria-pressed', 'true');
+      expect(within(group).getByRole('button', { name: 'SoD conflict' })).toHaveAttribute('aria-pressed', 'false');
     });
 
-    it('a chip applies its filters on page 1 and becomes the active view', async () => {
+    it('a view applies its filters on page 1 and becomes the active view', async () => {
       const user = userEvent.setup();
-      const { search } = renderWithServices(<QueuePage />, { accessRequests: counting() }, { url: '/requests?page=3&search=pay' });
-      await user.click(await screen.findByRole('button', { name: 'SoD conflict 4' }));
+      const { search } = renderWithServices(<QueuePage />, {}, { url: '/requests?page=3&search=pay' });
+      await user.click(screen.getByRole('button', { name: 'SoD conflict' }));
       expect(search()).toBe('riskFlag=SOD_CONFLICT');
-      expect(screen.getByRole('button', { name: 'SoD conflict 4' })).toHaveAttribute('aria-pressed', 'true');
-      expect(screen.getByRole('button', { name: 'Pending 20' })).toHaveAttribute('aria-pressed', 'false');
-    });
-
-    it('chips still work as filters when the counts fail to load', async () => {
-      const client = fakeClient({
-        listRequests: vi.fn(async (query: { pageSize?: number }) => {
-          if (query.pageSize === 1) throw new Error('down');
-          return { items: [], page: 1, pageSize: 10, total: 0 };
-        }),
-      });
-      renderWithServices(<QueuePage />, { accessRequests: client });
-      expect(await screen.findByRole('button', { name: 'Pending –' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'SoD conflict' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: 'All pending' })).toHaveAttribute('aria-pressed', 'false');
     });
   });
 });

@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  isDecidable,
-  isRiskFlagged,
-  normalizeJustification,
-  requiresJustification,
-  validateDecision,
-  type DecisionValue,
-} from '../src';
+import { isDecidable, isRiskFlagged, normalizeJustification, requiresJustification, validateDecision, type DecisionValue } from '../src';
 
 type RiskFlag = string;
 
@@ -33,7 +26,10 @@ describe('validateDecision', () => {
   });
 
   it('says which rule failed', () => {
-    expect(validateDecision({ decision: 'DENY' }, unflagged)).toMatchObject({ error: 'JUSTIFICATION_REQUIRED', message: expect.stringMatching(/deny/i) });
+    expect(validateDecision({ decision: 'DENY' }, unflagged)).toMatchObject({
+      error: 'JUSTIFICATION_REQUIRED',
+      message: expect.stringMatching(/deny/i),
+    });
     expect(validateDecision({ decision: 'APPROVE' }, flagged)).toMatchObject({ message: expect.stringMatching(/risk-flagged/i) });
   });
 });

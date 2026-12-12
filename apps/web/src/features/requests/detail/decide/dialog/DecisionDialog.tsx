@@ -93,7 +93,13 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
       readOnly={finalConflict}
       submitting={submitting}
       submitLabel={failed ? 'Try again' : VERB[decision]}
-      failure={failed && <DecisionAlert tone="danger" title="Your decision was not saved.">{failureMessage(errorCode)}</DecisionAlert>}
+      failure={
+        failed && (
+          <DecisionAlert tone="danger" title="Your decision was not saved.">
+            {failureMessage(errorCode)}
+          </DecisionAlert>
+        )
+      }
       closeOnly={finalConflict}
       onSubmit={submit}
       onClose={onClose}

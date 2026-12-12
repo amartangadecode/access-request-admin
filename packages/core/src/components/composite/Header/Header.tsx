@@ -46,8 +46,7 @@ export function Header({
           </nav>
         )}
       </div>
-      {profile &&
-        (userMenuItems.length > 0 ? <Menu trigger={profile} items={userMenuItems} align="end" /> : profile)}
+      {profile && (userMenuItems.length > 0 ? <Menu trigger={profile} items={userMenuItems} align="end" /> : profile)}
     </header>
   );
 }

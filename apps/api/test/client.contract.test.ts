@@ -1,5 +1,6 @@
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { headersMiddleware } from '@ping/api-client';
 import { createAccessRequestsClient, type AccessRequestsClient } from '@ping/api-client/access-requests';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app';
@@ -20,7 +21,10 @@ describe('api-client ↔ api contract', () => {
     ]);
     server = createApp({ store, defaultActor: 'Contract Test' }).listen(0);
     await new Promise((resolve) => server.once('listening', resolve));
-    client = createAccessRequestsClient({ baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}` });
+    client = createAccessRequestsClient({
+      baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
+      middleware: [headersMiddleware(() => ({ 'X-Actor': 'M. Smith' }))],
+    });
   });
 
   afterAll(() => new Promise((resolve) => server.close(resolve)));
@@ -35,8 +39,8 @@ describe('api-client ↔ api contract', () => {
     expect((await client.getRequest('ar-1')).priority).toBe('HIGH');
   });
 
-  it('decides, recording the actor', async () => {
-    const updated = await client.decide('ar-1', { decision: 'APPROVE', version: 1 }, { actor: 'M. Smith' });
+  it('decides, recording the actor sent by the identity middleware', async () => {
+    const updated = await client.decide('ar-1', { decision: 'APPROVE', version: 1 });
     expect(updated).toMatchObject({ status: 'APPROVED', version: 2, decision: { decidedBy: 'M. Smith' } });
   });
 

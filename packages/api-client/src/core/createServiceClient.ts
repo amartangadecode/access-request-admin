@@ -1,34 +1,22 @@
 import createClient, { type Client } from 'openapi-fetch';
+import type { Middleware } from './middleware';
 
 export interface ServiceClientOptions {
-  /** Service root, e.g. import.meta.env.VITE_API_URL. A trailing slash is fine. */
+  /** Service root: same-origin like "/api" behind a proxy, or a full URL. A trailing slash is fine. */
   baseUrl: string;
   /** Injectable fetch (tests, SSR, instrumentation). Defaults to the global. */
   fetch?: typeof globalThis.fetch;
-  /**
-   * Headers added to every request, read at request time. Where an auth token
-   * or tenant header would go once auth exists.
-   */
-  headers?: () => Record<string, string | undefined>;
+  /** Applied to every request, in order: identity, session handling, … (see middleware.ts). */
+  middleware?: Middleware[];
 }
 
 /** A typed HTTP client for one service, from that service's generated `paths`. */
-export function createServiceClient<Paths extends {}>(options: ServiceClientOptions): Client<Paths> {
+export function createServiceClient<Paths extends {}>({ baseUrl, fetch, middleware = [] }: ServiceClientOptions): Client<Paths> {
   const client = createClient<Paths>({
-    baseUrl: options.baseUrl.replace(/\/+$/, ''),
+    baseUrl: baseUrl.replace(/\/+$/, ''),
     // Resolve the global lazily so tests can stub it after the client is created.
-    fetch: options.fetch ?? ((input) => globalThis.fetch(input)),
+    fetch: fetch ?? ((input) => globalThis.fetch(input)),
   });
-  const { headers } = options;
-  if (headers) {
-    client.use({
-      onRequest({ request }) {
-        for (const [name, value] of Object.entries(headers())) {
-          if (value !== undefined) request.headers.set(name, value);
-        }
-        return request;
-      },
-    });
-  }
+  client.use(...middleware);
   return client;
 }

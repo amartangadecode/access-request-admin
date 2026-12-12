@@ -7,7 +7,7 @@
     font-size: var(--font-size-sm);
     vertical-align: middle;
 
-    &[data-label-position='below'] {
+    &[data-label-position="below"] {
       flex-direction: column;
       gap: var(--space-3);
     }
@@ -19,11 +19,11 @@
     height: 1.25rem;
     animation: spin 0.8s linear infinite;
 
-    [data-size='sm'] > & {
+    [data-size="sm"] > & {
       width: 1rem;
       height: 1rem;
     }
-    [data-size='lg'] > & {
+    [data-size="lg"] > & {
       width: 2.5rem;
       height: 2.5rem;
     }

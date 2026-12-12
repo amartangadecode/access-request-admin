@@ -1,29 +1,30 @@
 import { isDecidable } from '@ping/access-requests-policy';
 import type { AccessRequest } from '@ping/api-client/access-requests';
 import type { ListResult } from '@ping/core/composite/QueryTable';
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
+
+const NONE: ReadonlySet<string> = new Set();
 
 /**
- * Which queue rows are selected for a bulk decision. Only pending rows can be
- * selected. The selection belongs to the view: it clears when filters, sort or
- * page change, so nothing off-screen is acted on, and rows that are no longer
- * pending drop out when fresh data arrives.
+ * Which queue rows are selected for a bulk decision. The selection belongs to
+ * one view: when filters, sort or page change it starts empty, so nothing
+ * off-screen is acted on. Only rows on the page that are still pending count,
+ * so a row decided meanwhile (here or by someone else) drops out by itself.
  */
 export function useSelection(data: ListResult<AccessRequest> | undefined, viewKey: string) {
-  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(() => new Set());
+  const [selection, setSelection] = useState({ viewKey, ids: NONE });
+  // A different view: reset during render (no effect, no flash of the old selection).
+  if (selection.viewKey !== viewKey) setSelection({ viewKey, ids: NONE });
+  const ids = selection.viewKey === viewKey ? selection.ids : NONE;
 
-  useEffect(() => setSelectedIds(new Set()), [viewKey]);
-
-  useEffect(() => {
-    const rows = data?.rows ?? [];
-    setSelectedIds((prev) => new Set([...prev].filter((id) => rows.some((r) => r.requestId === id && isDecidable(r)))));
-  }, [data]);
+  const selectedRows = useMemo(() => (data?.rows ?? []).filter((r) => ids.has(r.requestId) && isDecidable(r)), [data, ids]);
+  const selectedIds = useMemo(() => new Set(selectedRows.map((r) => r.requestId)), [selectedRows]);
 
   return {
     selectedIds,
-    selectedRows: (data?.rows ?? []).filter((r) => selectedIds.has(r.requestId)),
-    select: setSelectedIds,
-    clear: () => setSelectedIds(new Set()),
+    selectedRows,
+    select: (next: ReadonlySet<string>) => setSelection({ viewKey, ids: next }),
+    clear: () => setSelection({ viewKey, ids: NONE }),
     isSelectable: isDecidable,
   };
 }

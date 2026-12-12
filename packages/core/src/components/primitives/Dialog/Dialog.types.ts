@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
 
 export interface DialogProps {
   open: boolean;
@@ -13,4 +13,9 @@ export interface DialogProps {
   closeLabel: string;
   /** false while something must not be interrupted (e.g. a submit in flight). Default true. */
   dismissible?: boolean;
+  /**
+   * Element to focus once the dialog has opened (e.g. the main field).
+   * Default: the browser's choice, the first focusable element.
+   */
+  initialFocus?: RefObject<HTMLElement | null>;
 }

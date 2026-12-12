@@ -1,5 +1,13 @@
 import { FILTER_KIND, type FilterField } from '@ping/core/composite/Filter';
-import { REQUEST_STATUS, REQUEST_STATUSES, REQUEST_TYPES, SORT_DIRECTION, SORT_KEY, SORT_KEYS, type SortKey } from '@ping/api-client/access-requests';
+import {
+  REQUEST_STATUS,
+  REQUEST_STATUSES,
+  REQUEST_TYPES,
+  SORT_DIRECTION,
+  SORT_KEY,
+  SORT_KEYS,
+  type SortKey,
+} from '@ping/api-client/access-requests';
 import type { QueueFilters, QueueQuery } from '../queue.types';
 import { KNOWN_RISK_FLAGS, riskFlagLabel, statusLabel, typeLabel } from '../../../shared/mappers';
 import type { QueryStateConfig, QueryTableLabels } from '@ping/core/composite/QueryTable';

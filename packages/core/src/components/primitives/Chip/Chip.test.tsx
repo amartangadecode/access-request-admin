@@ -17,9 +17,15 @@ describe('Chip', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('shows a placeholder while the count is unknown', () => {
+  it('without a count it is named by its label alone', () => {
     render(<Chip label="Pending" />);
-    expect(screen.getByRole('button')).toHaveTextContent('Pending –');
+    expect(screen.getByRole('button', { name: 'Pending' })).toBeInTheDocument();
+  });
+
+  it('without a count, a tone shows as a decorative dot', () => {
+    const { container } = render(<Chip label="SoD conflict" tone="danger" />);
+    expect(container.querySelector('[aria-hidden="true"]')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'SoD conflict' })).toBeInTheDocument();
   });
 
   it('activates with click and keyboard', async () => {

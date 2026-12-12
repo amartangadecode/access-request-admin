@@ -42,7 +42,8 @@ import type { BulkResult, paths } from './schema.gen';
 import { errorCodeValues, sortDirectionValues, sortKeyValues } from './schema.gen';
 
 /** `['A', 'B']` → `{ A: 'A', B: 'B' }`, so code can write `ERROR_CODE.NOT_FOUND`. */
-const byValue = <T extends string>(values: readonly T[]) => Object.freeze(Object.fromEntries(values.map((v) => [v, v]))) as { readonly [K in T]: K };
+const byValue = <T extends string>(values: readonly T[]) =>
+  Object.freeze(Object.fromEntries(values.map((v) => [v, v]))) as { readonly [K in T]: K };
 
 export const ERROR_CODE = byValue(errorCodeValues);
 export const SORT_KEY = byValue(sortKeyValues);

@@ -7,16 +7,7 @@ import type { DrawerProps } from './Drawer.types';
  * focus trap, inert background and Esc handling from the platform. Focus
  * goes to the title on open and back to the opener on close.
  */
-export function Drawer({
-  open,
-  onClose,
-  title,
-  children,
-  headerActions,
-  footer,
-  closeLabel,
-  dismissible = true,
-}: DrawerProps): ReactNode {
+export function Drawer({ open, onClose, title, children, headerActions, footer, closeLabel, dismissible = true }: DrawerProps): ReactNode {
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const returnFocusTo = useRef<HTMLElement | null>(null);
@@ -55,6 +46,7 @@ export function Drawer({
   };
 
   return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: the backdrop click is a mouse shortcut; Esc is the keyboard equivalent (onCancel).
     <dialog ref={ref} className={styles.drawer} aria-labelledby={titleId} onCancel={onCancel} onClick={onClick}>
       {open && (
         <>

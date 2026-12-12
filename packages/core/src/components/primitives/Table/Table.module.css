@@ -33,16 +33,18 @@
     padding: var(--space-3) var(--space-4);
     text-align: start;
     vertical-align: middle;
+    /* Equal-width digits: dates and numbers line up down a column. */
+    font-variant-numeric: tabular-nums;
 
-    &[data-align='center'] {
+    &[data-align="center"] {
       text-align: center;
     }
-    &[data-align='end'] {
+    &[data-align="end"] {
       text-align: end;
     }
   }
 
-  .table[data-density='compact'] :is(.th, .td) {
+  .table[data-density="compact"] :is(.th, .td) {
     padding: var(--space-2) var(--space-3);
   }
 
@@ -76,7 +78,7 @@
       color: var(--color-text);
     }
 
-    [data-align='end'] > & {
+    [data-align="end"] > & {
       flex-direction: row-reverse;
     }
   }
@@ -93,8 +95,8 @@
       opacity: 0.35;
     }
 
-    [aria-sort='ascending'] & .up,
-    [aria-sort='descending'] & .down {
+    [aria-sort="ascending"] & .up,
+    [aria-sort="descending"] & .down {
       opacity: 1;
       color: var(--color-accent);
     }
@@ -106,7 +108,7 @@
     vertical-align: middle;
   }
 
-  .table[data-density='compact'] .selectCell {
+  .table[data-density="compact"] .selectCell {
     padding-inline-end: 0;
   }
 
@@ -123,7 +125,7 @@
     }
   }
 
-  .row[aria-selected='true'] > .td {
+  .row[aria-selected="true"] > .td {
     background: var(--color-bg-selected);
   }
 
@@ -135,7 +137,7 @@
     }
   }
 
-  .row[aria-current='true'] > .td {
+  .row[aria-current="true"] > .td {
     background: var(--color-bg-selected);
   }
 

@@ -14,9 +14,19 @@
     line-height: var(--line-height-tight);
   }
 
-  .chips {
+  .views {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
+  }
+
+  .viewsLabel {
+    margin-inline-end: var(--space-1);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
 }

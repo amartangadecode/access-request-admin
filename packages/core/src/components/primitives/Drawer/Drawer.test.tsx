@@ -5,7 +5,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { Dialog } from '../Dialog/Dialog';
 import { Drawer } from './Drawer';
 
-function Harness({ onClose = vi.fn(), dismissible = true, nested = false }: { onClose?: () => void; dismissible?: boolean; nested?: boolean }) {
+function Harness({
+  onClose = vi.fn(),
+  dismissible = true,
+  nested = false,
+}: {
+  onClose?: () => void;
+  dismissible?: boolean;
+  nested?: boolean;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -89,11 +97,11 @@ describe('Drawer', () => {
   });
 
   it('renders header actions before the close button', () => {
-    render(
-      <Drawer open onClose={() => {}} title="Details" closeLabel="Close drawer" headerActions={<a href="/full">Open full page</a>} />,
-    );
+    render(<Drawer open onClose={() => {}} title="Details" closeLabel="Close drawer" headerActions={<a href="/full">Open full page</a>} />);
     const action = screen.getByRole('link', { name: 'Open full page' });
-    expect(action.compareDocumentPosition(screen.getByRole('button', { name: 'Close drawer' })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      action.compareDocumentPosition(screen.getByRole('button', { name: 'Close drawer' })) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('cannot be dismissed while not dismissible', async () => {

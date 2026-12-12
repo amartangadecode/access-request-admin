@@ -65,17 +65,21 @@ describe('core architecture', () => {
       (component) =>
         !files
           .filter((f) => f.tier === 'composite' && f.component === component)
-          .some((f) => f.imports.some((spec) => {
-            const target = targetComponent(f, spec);
-            return target && target.component !== component;
-          })),
+          .some((f) =>
+            f.imports.some((spec) => {
+              const target = targetComponent(f, spec);
+              return target && target.component !== component;
+            }),
+          ),
     );
     // A "composite" that composes nothing belongs in primitives.
     expect(standalone).toEqual([]);
   });
 
   it('core imports nothing from the rest of the workspace', () => {
-    const violations = files.flatMap((f) => f.imports.filter((spec) => spec.startsWith('@ping/')).map((spec) => `${where(f)} imports ${spec}`));
+    const violations = files.flatMap((f) =>
+      f.imports.filter((spec) => spec.startsWith('@ping/')).map((spec) => `${where(f)} imports ${spec}`),
+    );
     expect(violations).toEqual([]);
   });
 });

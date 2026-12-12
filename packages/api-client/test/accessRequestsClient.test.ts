@@ -1,13 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createAccessRequestsClient } from '../src/access-requests';
-import { ApiError } from '../src/core';
+import { ApiError, headersMiddleware, unauthorizedMiddleware, type Middleware } from '../src/core';
 
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 
-function setup(respond: (request: Request) => Response | Promise<Response>, headers?: () => Record<string, string | undefined>) {
+function setup(respond: (request: Request) => Response | Promise<Response>, middleware?: Middleware[]) {
   const fetch = vi.fn(async (input: Request) => respond(input));
-  const client = createAccessRequestsClient({ baseUrl: 'http://api.test/', fetch: fetch as unknown as typeof globalThis.fetch, headers });
+  const client = createAccessRequestsClient({
+    baseUrl: 'http://api.test/',
+    fetch: fetch as unknown as typeof globalThis.fetch,
+    middleware,
+  });
   const lastRequest = () => fetch.mock.calls.at(-1)![0];
   return { client, fetch, lastRequest };
 }
@@ -29,25 +33,50 @@ describe('request building', () => {
     expect(new URL(lastRequest().url).pathname).toBe('/requests/ar%2F1%20x');
   });
 
-  it('posts the decision body as JSON with the actor header', async () => {
+  it('posts the decision body as JSON', async () => {
     const { client, lastRequest } = setup(() => json(200, {}));
-    await client.decide('ar-1', { decision: 'DENY', justification: 'No', version: 3 }, { actor: 'M. Smith' });
+    await client.decide('ar-1', { decision: 'DENY', justification: 'No', version: 3 });
     const req = lastRequest();
     expect(req.method).toBe('POST');
     expect(new URL(req.url).pathname).toBe('/requests/ar-1/decision');
-    expect(req.headers.get('X-Actor')).toBe('M. Smith');
     expect(await req.json()).toEqual({ decision: 'DENY', justification: 'No', version: 3 });
   });
 
-  it('adds configured headers to every request, read at request time', async () => {
+  it('headersMiddleware adds headers to every request, read at request time', async () => {
     let token = 'one';
-    const { client, lastRequest } = setup(() => json(200, page), () => ({ Authorization: `Bearer ${token}`, 'X-Skip': undefined }));
+    const { client, lastRequest } = setup(
+      () => json(200, page),
+      [headersMiddleware(() => ({ Authorization: `Bearer ${token}`, 'X-Skip': undefined }))],
+    );
     await client.listRequests();
     expect(lastRequest().headers.get('Authorization')).toBe('Bearer one');
     expect(lastRequest().headers.has('X-Skip')).toBe(false);
     token = 'two';
     await client.listRequests();
     expect(lastRequest().headers.get('Authorization')).toBe('Bearer two');
+  });
+
+  it('headersMiddleware carries identity on decisions too (X-Actor → decidedBy)', async () => {
+    const { client, lastRequest } = setup(() => json(200, {}), [headersMiddleware(() => ({ 'X-Actor': 'M. Smith' }))]);
+    await client.bulkDecide({ decision: 'DENY', justification: 'x', items: [{ requestId: 'ar-1', version: 1 }] });
+    expect(lastRequest().headers.get('X-Actor')).toBe('M. Smith');
+  });
+
+  it('unauthorizedMiddleware reports a 401, and the caller still gets the error', async () => {
+    const onUnauthorized = vi.fn();
+    const { client } = setup(
+      () => json(401, { error: 'UNAUTHORIZED', message: 'Session expired' }),
+      [unauthorizedMiddleware(onUnauthorized)],
+    );
+    await expect(client.listRequests()).rejects.toMatchObject({ status: 401 });
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
+
+  it('unauthorizedMiddleware ignores other statuses', async () => {
+    const onUnauthorized = vi.fn();
+    const { client } = setup(() => json(409, { error: 'STALE_VERSION', message: 'x' }), [unauthorizedMiddleware(onUnauthorized)]);
+    await expect(client.decide('ar-1', { decision: 'APPROVE', version: 1 })).rejects.toMatchObject({ code: 'STALE_VERSION' });
+    expect(onUnauthorized).not.toHaveBeenCalled();
   });
 
   it('passes the abort signal through', async () => {

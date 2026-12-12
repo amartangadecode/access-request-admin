@@ -1,7 +1,7 @@
 import { Button } from '@ping/core/primitives/Button';
 import { Dialog } from '@ping/core/primitives/Dialog';
 import { TextArea } from '@ping/core/primitives/TextArea';
-import { useId, type FormEvent, type ReactNode, type Ref } from 'react';
+import { useId, useRef, type FormEvent, type ReactNode, type RefObject } from 'react';
 import styles from './DecisionFormDialog.module.css';
 
 interface DecisionAlertProps {
@@ -28,7 +28,8 @@ export interface DecisionFormDialogProps {
 
   justification: string;
   onJustificationChange: (value: string) => void;
-  fieldRef?: Ref<HTMLTextAreaElement>;
+  /** The justification field, e.g. to focus it after a validation error. */
+  fieldRef?: RefObject<HTMLTextAreaElement | null>;
   fieldDescription: string;
   required: boolean;
   fieldError?: string;
@@ -53,6 +54,8 @@ export interface DecisionFormDialogProps {
 export function DecisionFormDialog(props: DecisionFormDialogProps) {
   const { title, description, children, submitting, closeOnly, failure, onClose } = props;
   const formId = useId();
+  const ownFieldRef = useRef<HTMLTextAreaElement>(null);
+  const fieldRef = props.fieldRef ?? ownFieldRef;
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -65,6 +68,7 @@ export function DecisionFormDialog(props: DecisionFormDialogProps) {
       onClose={onClose}
       dismissible={!submitting}
       closeLabel="Close dialog"
+      initialFocus={fieldRef}
       title={title}
       description={description}
       footer={
@@ -88,7 +92,7 @@ export function DecisionFormDialog(props: DecisionFormDialogProps) {
         {children}
         {failure}
         <TextArea
-          ref={props.fieldRef}
+          ref={fieldRef}
           label={props.required ? 'Justification (required)' : 'Justification (optional)'}
           description={props.fieldDescription}
           value={props.justification}
@@ -96,7 +100,6 @@ export function DecisionFormDialog(props: DecisionFormDialogProps) {
           error={props.fieldError}
           readOnly={props.readOnly || submitting}
           aria-required={props.required}
-          autoFocus
           rows={4}
         />
       </form>

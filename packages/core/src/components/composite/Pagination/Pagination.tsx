@@ -28,12 +28,7 @@ export function Pagination({
 
   // Always rendered, disabled at the edges, so the controls never move.
   const navButton = (kind: keyof typeof ICONS, target: number, blocked: boolean) => (
-    <Button
-      className={styles.navButton}
-      aria-label={labels[kind]}
-      disabled={disabled || blocked}
-      onClick={() => onPageChange(target)}
-    >
+    <Button className={styles.navButton} aria-label={labels[kind]} disabled={disabled || blocked} onClick={() => onPageChange(target)}>
       <svg className={styles.icon} viewBox="0 0 16 16" aria-hidden="true" focusable="false">
         <path d={ICONS[kind]} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>

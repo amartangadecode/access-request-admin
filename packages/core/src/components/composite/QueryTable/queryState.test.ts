@@ -5,8 +5,26 @@ import { readQueryState, sanitizeFilterValues, toQueryParams, type QueryStateCon
 // A screen unrelated to access requests: the functions only know the config.
 const fields: FilterField[] = [
   { kind: FILTER_KIND.SEARCH, id: 'q', label: 'Search' },
-  { kind: FILTER_KIND.SELECT, id: 'colour', label: 'Colour', options: [{ value: '', label: 'Any' }, { value: 'red', label: 'Red' }, { value: 'blue', label: 'Blue' }] },
-  { kind: FILTER_KIND.SELECT, id: 'size', label: 'Size', options: [{ value: '', label: 'Any' }, { value: 'S', label: 'S' }, { value: 'L', label: 'L' }] },
+  {
+    kind: FILTER_KIND.SELECT,
+    id: 'colour',
+    label: 'Colour',
+    options: [
+      { value: '', label: 'Any' },
+      { value: 'red', label: 'Red' },
+      { value: 'blue', label: 'Blue' },
+    ],
+  },
+  {
+    kind: FILTER_KIND.SELECT,
+    id: 'size',
+    label: 'Size',
+    options: [
+      { value: '', label: 'Any' },
+      { value: 'S', label: 'S' },
+      { value: 'L', label: 'L' },
+    ],
+  },
 ];
 const config: QueryStateConfig<{ q?: string; colour?: string; size?: string }, 'name' | 'price'> = {
   fields,
@@ -55,8 +73,15 @@ describe('toQueryParams', () => {
   });
 
   it('round-trips through the URL', () => {
-    const state = { filters: { q: 'lamp', size: 'L' }, sort: { columnId: 'price' as const, direction: 'desc' as const }, page: 2, pageSize: 50 };
-    const params = new URLSearchParams(Object.entries(toQueryParams(state, config)).filter((e): e is [string, string] => e[1] !== undefined));
+    const state = {
+      filters: { q: 'lamp', size: 'L' },
+      sort: { columnId: 'price' as const, direction: 'desc' as const },
+      page: 2,
+      pageSize: 50,
+    };
+    const params = new URLSearchParams(
+      Object.entries(toQueryParams(state, config)).filter((e): e is [string, string] => e[1] !== undefined),
+    );
     expect(read(params.toString())).toEqual(state);
   });
 });

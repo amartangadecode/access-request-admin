@@ -1,5 +1,12 @@
 import { requiresJustification } from '@ping/access-requests-policy';
-import { BULK_OUTCOME, DECISION, type AccessRequest, type BulkFailureReason, type BulkResult, type DecisionValue } from '@ping/api-client/access-requests';
+import {
+  BULK_OUTCOME,
+  DECISION,
+  type AccessRequest,
+  type BulkFailureReason,
+  type BulkResult,
+  type DecisionValue,
+} from '@ping/api-client/access-requests';
 
 /* The bulk decision's rules and wording, as pure functions. */
 
@@ -8,7 +15,11 @@ import { BULK_OUTCOME, DECISION, type AccessRequest, type BulkFailureReason, typ
  * justification; APPROVE needs one if any selected request is risk-flagged
  * (one justification is sent for the whole batch).
  */
-export function bulkJustificationError(decision: DecisionValue, requests: Pick<AccessRequest, 'riskFlags'>[], justification: string): string | undefined {
+export function bulkJustificationError(
+  decision: DecisionValue,
+  requests: Pick<AccessRequest, 'riskFlags'>[],
+  justification: string,
+): string | undefined {
   if (justification.trim()) return undefined;
   if (decision === DECISION.DENY) return 'A justification is required to deny requests.';
   const flagged = requests.filter((r) => requiresJustification(DECISION.APPROVE, r)).length;

@@ -18,7 +18,10 @@ function setup(bulkDecide: (...args: never[]) => unknown = vi.fn()) {
   renderWithServices(<QueuePage />, { accessRequests: client });
   const check = (id: string) => screen.findByRole('checkbox', { name: `Select ${id}` });
   const pageCalls = () => listRequests.mock.calls.filter(([q]) => q.pageSize !== 1).length;
-  const statusOf = (id: string) => within(screen.getByRole('link', { name: id }).closest('tr')!).getAllByRole('cell').at(-1)!;
+  const statusOf = (id: string) =>
+    within(screen.getByRole('link', { name: id }).closest('tr')!)
+      .getAllByRole('cell')
+      .at(-1)!;
   return { user, client, check, pageCalls, statusOf };
 }
 
@@ -56,17 +59,14 @@ describe('bulk decisions', () => {
     await user.type(within(dialog).getByRole('textbox'), 'Quarterly cleanup');
     await user.click(within(dialog).getByRole('button', { name: 'Approve 2' }));
 
-    expect(bulkDecide).toHaveBeenCalledWith(
-      {
-        decision: 'APPROVE',
-        justification: 'Quarterly cleanup',
-        items: [
-          { requestId: 'ar-a', version: 1 },
-          { requestId: 'ar-b', version: 3 },
-        ],
-      },
-      { actor: 'Test Reviewer' },
-    );
+    expect(bulkDecide).toHaveBeenCalledWith({
+      decision: 'APPROVE',
+      justification: 'Quarterly cleanup',
+      items: [
+        { requestId: 'ar-a', version: 1 },
+        { requestId: 'ar-b', version: 3 },
+      ],
+    });
     expect(statusOf('ar-a')).toHaveTextContent('Approving…');
     expect(statusOf('ar-b')).toHaveTextContent('Approving…');
 

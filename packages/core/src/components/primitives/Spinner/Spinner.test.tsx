@@ -22,6 +22,7 @@ describe('Spinner', () => {
   });
 
   it('can opt out of being a live region', () => {
+    // biome-ignore lint/a11y/useValidAriaRole: testing the documented opt-out.
     render(<Spinner label="Loading" role={undefined} />);
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });

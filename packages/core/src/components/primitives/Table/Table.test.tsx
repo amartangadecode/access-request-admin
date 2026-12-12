@@ -42,7 +42,9 @@ describe('Table', () => {
     renderTable();
     const headers = screen.getAllByRole('columnheader');
     expect(headers.map((h) => h.textContent)).toEqual(['Name', 'Count']);
-    headers.forEach((h) => expect(h).toHaveAttribute('scope', 'col'));
+    headers.forEach((h) => {
+      expect(h).toHaveAttribute('scope', 'col');
+    });
   });
 
   it('renders one row per item with cells from each column', () => {
@@ -168,7 +170,14 @@ describe('Table', () => {
 
     it('has no axe violations when sorted', async () => {
       const { container } = render(
-        <Table caption="Items" columns={sortable} rows={rows} getRowId={(r) => r.id} sort={{ columnId: 'name', direction: 'asc' }} onSort={() => {}} />,
+        <Table
+          caption="Items"
+          columns={sortable}
+          rows={rows}
+          getRowId={(r) => r.id}
+          sort={{ columnId: 'name', direction: 'asc' }}
+          onSort={() => {}}
+        />,
       );
       await expectNoA11yViolations(container);
     });

@@ -6,7 +6,20 @@ import { Badge } from '@ping/core/primitives/Badge';
 import { Button } from '@ping/core/primitives/Button';
 import { Spinner } from '@ping/core/primitives/Spinner';
 import { useId, type ReactNode } from 'react';
-import { historyEventLabel, priorityLabel, priorityTone, requestUrgency, riskFlagDescription, riskFlagLabel, riskFlagTone, statusLabel, statusTone, typeLabel, URGENCY_LABEL, URGENCY_TONE } from '../shared/mappers';
+import {
+  historyEventLabel,
+  priorityLabel,
+  priorityTone,
+  requestUrgency,
+  riskFlagDescription,
+  riskFlagLabel,
+  riskFlagTone,
+  statusLabel,
+  statusTone,
+  typeLabel,
+  URGENCY_LABEL,
+  URGENCY_TONE,
+} from '../shared/mappers';
 import type { RequestHandle } from './api';
 import { ActivityIcon, CalendarIcon, ClockIcon, ManagerIcon, NoteIcon, PersonIcon, PriorityIcon, ShieldIcon, StatusIcon } from './icons';
 import styles from './RequestDetail.module.css';
@@ -41,7 +54,17 @@ function Prop({ icon, label, children }: { icon: ReactNode; label: string; child
 }
 
 /** A narrative section: optional decorative icon, heading, content. */
-function Section({ title, icon, headingLevel, children }: { title: string; icon?: ReactNode; headingLevel: HeadingLevel; children: ReactNode }) {
+function Section({
+  title,
+  icon,
+  headingLevel,
+  children,
+}: {
+  title: string;
+  icon?: ReactNode;
+  headingLevel: HeadingLevel;
+  children: ReactNode;
+}) {
   const Heading = `h${headingLevel}` as const;
   return (
     <section className={styles.section}>
@@ -74,7 +97,11 @@ function Hero({ request, headingLevel, showId }: { request: AccessRequest; headi
           </>
         )}
       </p>
-      <Title className={`${styles.heroTitle} ${styles.title}`} tabIndex={pageTitle ? -1 : undefined} ref={pageTitle ? focusOnMount : undefined}>
+      <Title
+        className={`${styles.heroTitle} ${styles.title}`}
+        tabIndex={pageTitle ? -1 : undefined}
+        ref={pageTitle ? focusOnMount : undefined}
+      >
         {orEmpty(request.resource.name)}
       </Title>
       <p className={styles.heroSub}>{resourceContext || EMPTY}</p>
@@ -158,7 +185,8 @@ function Sections({ request, headingLevel }: { request: AccessRequest; headingLe
         <Section title="Decision" headingLevel={headingLevel}>
           <div className={styles.decision} data-tone={statusTone(request.decision.outcome)}>
             <p className={styles.decisionHead}>
-              {statusLabel(request.decision.outcome)} by {orEmpty(request.decision.decidedBy)} · {formatDateTime(request.decision.decidedAt)}
+              {statusLabel(request.decision.outcome)} by {orEmpty(request.decision.decidedBy)} ·{' '}
+              {formatDateTime(request.decision.decidedAt)}
             </p>
             {request.decision.justification?.trim() && <p className={styles.quote}>{request.decision.justification}</p>}
           </div>
@@ -168,6 +196,7 @@ function Sections({ request, headingLevel }: { request: AccessRequest; headingLe
       <Section title="Activity" icon={<ActivityIcon />} headingLevel={headingLevel}>
         <ol className={styles.feed}>
           {request.history.map((entry, index) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: history entries have no id and the list is append-only, so the index is stable.
             <li key={`${entry.at}-${index}`} className={styles.event}>
               <Avatar name={entry.actor || '?'} size="sm" />
               <span>
@@ -248,7 +277,15 @@ interface RequestContentProps {
 /** A request's detail with its loading and error states, in the drawer's or the page's layout. */
 export function RequestContent({ request, layout, placeholderTitle, actions }: RequestContentProps) {
   const { data, status } = request;
-  const body = data ? layout === 'split' ? <SplitDetail request={data} /> : <StackedDetail request={data} /> : <RequestStatus request={request} />;
+  const body = data ? (
+    layout === 'split' ? (
+      <SplitDetail request={data} />
+    ) : (
+      <StackedDetail request={data} />
+    )
+  ) : (
+    <RequestStatus request={request} />
+  );
 
   if (layout === 'stacked') {
     return (

@@ -46,7 +46,7 @@
     transition: opacity var(--duration-normal) var(--easing-standard);
 
     /* Only stale rows dim; first-load skeletons stay at full strength. */
-    &[aria-busy='true'][data-stale] {
+    &[aria-busy="true"][data-stale] {
       opacity: 0.55;
     }
   }
@@ -74,7 +74,7 @@
     font-size: var(--font-size-sm);
   }
 
-  .panel[data-tone='danger'] .panelTitle {
+  .panel[data-tone="danger"] .panelTitle {
     color: var(--color-danger-fg);
   }
 

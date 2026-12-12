@@ -16,7 +16,7 @@
     cursor: pointer;
 
     &:hover,
-    &[aria-expanded='true'] {
+    &[aria-expanded="true"] {
       background: var(--color-bg-subtle);
     }
   }
@@ -27,7 +27,7 @@
     color: var(--color-text-muted);
     transition: transform var(--duration-fast) var(--easing-standard);
 
-    [aria-expanded='true'] > & {
+    [aria-expanded="true"] > & {
       transform: rotate(180deg);
     }
   }
@@ -45,13 +45,13 @@
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-md);
 
-    &[data-placement='bottom'][data-align='start'] {
+    &[data-placement="bottom"][data-align="start"] {
       inset-inline-start: 0;
     }
-    &[data-placement='bottom'][data-align='end'] {
+    &[data-placement="bottom"][data-align="end"] {
       inset-inline-end: 0;
     }
-    &[data-placement='right-end'] {
+    &[data-placement="right-end"] {
       top: auto;
       bottom: 0;
       inset-inline-start: calc(100% + var(--space-2));

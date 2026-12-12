@@ -19,7 +19,7 @@
 
   /* Separator drawn in CSS so screen readers don't read "slash" or "greater than". */
   .item + .item::before {
-    content: '';
+    content: "";
     width: 0.4em;
     height: 0.4em;
     margin-inline: var(--space-1);

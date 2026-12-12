@@ -23,6 +23,7 @@ export function Filter({ label, fields, values, onChange, onReset, resetLabel }:
   const anyActive = fields.some((field) => values[field.id] !== undefined);
 
   return (
+    // biome-ignore lint/a11y/useSemanticElements: a form, so Enter submits; role="search" names it as the search landmark.
     <form
       role="search"
       aria-label={label}

@@ -9,7 +9,7 @@ import styles from './QueuePage.module.css';
 /**
  * The triage dashboard: composition only.
  * - URL: the queue query (filters, search, sort, page, page size) and the open request
- * - server (TanStack Query, each capability's api.ts): the page, the header counts, the open record
+ * - server (TanStack Query, each capability's api.ts): the page and the open record
  * - local: bulk selection and the decision dialogs
  */
 export function QueuePage() {
