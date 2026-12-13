@@ -80,6 +80,12 @@ describe('bulk decisions', () => {
     const results = screen.getByRole('dialog', { name: 'Approve: results' });
     expect(within(results).getByRole('status')).toHaveTextContent('1 of 2 approved.');
     expect(within(results).getByText(/Already decided/)).toBeInTheDocument();
+    // Each result says what it is about and, for failures, why.
+    const approved = within(results).getByRole('region', { name: 'Approved (1)' });
+    expect(within(approved).getByText('ar-a')).toBeInTheDocument();
+    const notApproved = within(results).getByRole('region', { name: 'Not approved (1)' });
+    expect(within(notApproved).getByText('ar-b')).toBeInTheDocument();
+    expect(within(notApproved).getByText(/Already decided/)).toBeInTheDocument();
     expect(pageCalls()).toBeGreaterThan(before);
   });
 

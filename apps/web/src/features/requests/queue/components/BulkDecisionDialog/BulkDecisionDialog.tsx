@@ -42,7 +42,7 @@ export function BulkDecisionDialog({ requests, decision, onClose, onResults }: B
     );
   };
 
-  if (data) return <BulkResultsDialog results={data.results} decision={decision} onClose={onClose} />;
+  if (data) return <BulkResultsDialog results={data.results} decision={decision} requests={requests} onClose={onClose} />;
 
   return (
     <DecisionFormDialog
