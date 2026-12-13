@@ -35,6 +35,7 @@ packages/
 - **Contract first**: the client generates its types from the service's OpenAPI spec; every status, sort key and error code in the UI comes from them.
 - **API client**: created once with middleware (identity header, `401` handling), calling same-origin `/api`. Scales by service: a new microservice is one new folder — types generated from its spec plus a small typed client.
 - **UI library (Storybook)**: presentational primitives and composites, no business rules, all data via props; reusable across apps. Patterns: controlled components, slots for layout, render props for links (no router dependency), config for fixed structures (columns, filters, nav).
+- **Configurable data table and filters**: `QueryTable` takes its columns and filter fields as config, and the URL format (filters, sort, page) follows from that config, so another list page reuses it with its own.
 - **Monorepo**: web app, API client and UI library, each with its own tests.
 - **Quality gates**: strict TypeScript, Biome lint and formatting, and unit tests (Testing Library, axe on every core component); a test enforces that core primitives import no other component.
 - **Styling**: design tokens (CSS variables, light/dark) and CSS Modules — scoped, no runtime cost.
@@ -46,8 +47,8 @@ packages/
   - URL — filters, search, sort, page, open request: bookmarkable, survives reload and Back/Forward.
   - TanStack Query — server data; one invalidation after any decision refreshes the queue and the open request.
   - Component — draft justification, validation, selection.
-- **Design**:
-  - Search plus status, type and risk filters, all server-side. The table and its filters are configuration (columns, filter fields), and the URL format follows from the filter config, so another list page reuses the same `QueryTable` with its own config.
+- **Queue**:
+  - Search plus status, type and risk filters, all served by the API.
   - Quick views (all pending, then by risk) for one-click triage.
   - Drawer to review and decide without leaving the queue; a full page at `/requests/:id` for direct links.
   - Selection clears when the view changes, so bulk never touches rows you can't see.
