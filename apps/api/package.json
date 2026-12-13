@@ -10,8 +10,7 @@
   },
   "dependencies": {
     "cors": "^2.8.6",
-    "express": "^5.3.0",
-    "@ping/access-requests-policy": "*"
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@ping/api-client": "*",

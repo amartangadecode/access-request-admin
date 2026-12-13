@@ -39,13 +39,15 @@ export {
 } from './schema.gen';
 
 import type { BulkResult, paths } from './schema.gen';
-import { errorCodeValues, sortDirectionValues, sortKeyValues } from './schema.gen';
+import { decisionValueValues, errorCodeValues, requestStatusValues, sortDirectionValues, sortKeyValues } from './schema.gen';
 
 /** `['A', 'B']` → `{ A: 'A', B: 'B' }`, so code can write `ERROR_CODE.NOT_FOUND`. */
 const byValue = <T extends string>(values: readonly T[]) =>
   Object.freeze(Object.fromEntries(values.map((v) => [v, v]))) as { readonly [K in T]: K };
 
 export const ERROR_CODE = byValue(errorCodeValues);
+export const REQUEST_STATUS = byValue(requestStatusValues);
+export const DECISION = byValue(decisionValueValues);
 export const SORT_KEY = byValue(sortKeyValues);
 export const SORT_DIRECTION = byValue(sortDirectionValues);
 

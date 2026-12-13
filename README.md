@@ -51,7 +51,6 @@ apps/
   web/                              the dashboard (React, TypeScript, Vite)
 packages/
   access-requests-openapi/          the API contract (OpenAPI 3.1)
-  access-requests-policy/           decision rules shared by the API and the UI
   api-client/                       typed client generated from the contract
   core/                             UI components, tokens and generic utilities (Storybook)
 ```
@@ -140,7 +139,7 @@ Additions beyond the contract, each small:
 - Queue behaviour: URL state, page reset rules, cancellation, selection clearing
 - API client: middleware, error mapping, aborts
 - Core components: keyboard behaviour, focus management, accessibility checks
-- Contract: generated types are up to date; the policy package matches the contract
+- Contract: generated types are up to date
 
 **38 end-to-end tests** (Playwright, real Chrome against the real API and the production build). Any console error fails a test. They cover the queue (filters, sort, pagination, quick views, empty and error states, Back/Forward), the drawer and full page (focus return, deep links, every dataset record rendering), single decisions (inline validation with no request sent, two administrators, `409` stale, `422`, network failure) and bulk (partial success, network failure, selection rules).
 

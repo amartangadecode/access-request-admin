@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isDecidable, isRiskFlagged, normalizeJustification, requiresJustification, validateDecision, type DecisionValue } from '../src';
+import type { DecisionValue } from '../src/contract/types';
+import { isDecidable, isJustificationRequired, normalizeJustification, validateDecision } from '../src/rules';
 
 type RiskFlag = string;
 
@@ -35,15 +36,11 @@ describe('validateDecision', () => {
 });
 
 describe('helpers', () => {
-  it('requiresJustification mirrors the rule', () => {
-    expect(requiresJustification('DENY', unflagged)).toBe(true);
-    expect(requiresJustification('APPROVE', unflagged)).toBe(false);
-    expect(requiresJustification('APPROVE', flagged)).toBe(true);
-  });
-
-  it('isRiskFlagged treats a missing field as unflagged', () => {
-    expect(isRiskFlagged(missingFlags)).toBe(false);
-    expect(isRiskFlagged(flagged)).toBe(true);
+  it('isJustificationRequired: deny always, approve only when flagged (a missing riskFlags field is unflagged)', () => {
+    expect(isJustificationRequired('DENY', unflagged)).toBe(true);
+    expect(isJustificationRequired('APPROVE', unflagged)).toBe(false);
+    expect(isJustificationRequired('APPROVE', flagged)).toBe(true);
+    expect(isJustificationRequired('APPROVE', missingFlags)).toBe(false);
   });
 
   it.each(['PENDING', 'APPROVED', 'DENIED', 'CANCELLED'] as const)('isDecidable(%s)', (status) => {
