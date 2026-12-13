@@ -4,7 +4,7 @@ import { SideNav } from '@ping/core/primitives/SideNav';
 import { VisuallyHidden } from '@ping/core/primitives/VisuallyHidden';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { currentUser } from '../currentUser';
-import { BrandMark, RequestsIcon } from '../icons';
+import { BrandMark, RequestsIcon } from './icons';
 import { routerLink } from '../routerLink';
 import styles from './AppSideNav.module.css';
 
