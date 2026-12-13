@@ -64,14 +64,19 @@ packages/
 
 ## Interpretations
 
-- **Queue overview** → _Quick views_: one-click saved filters (All pending, then pending by each risk flag). I tried live counts per view and removed them: the contract has no way to get counts and the page in one response, and separate requests made the screen disagree with itself (the chip said 18 while the list said 19). The current view's count comes from the same response as its rows. See "With one more day".
-- **Bulk approve/deny**: selection is limited to pending rows on the current page and clears when the view changes. One justification applies to all; if any selected request is risk-flagged, approval requires it. Results show "3 of 5 approved" with a reason for each failure, and failed items stay selected for a retry.
-- **Optimistic updates**: not used for decisions. Showing an outcome before the server confirms it would contradict "never show a decision that didn't happen", and conflicts (`409`) are expected in a shared queue. Decisions wait in the dialog (busy state) and the UI updates only on the server's answer.
-- **Inline validation**: the UI mirrors the server's decision rules (deny needs a justification; approving a risk-flagged request needs one) from one file, `requests/shared/rules.ts`, so a reviewer is blocked before any request. The server stays the source of truth: its `422` is still handled. In production the rules would come from outside the UI — a policy engine behind the service, with the API returning per-request requirements — and only `rules.ts` would change.
-- **Draft-preserving conflict recovery**: on `409 STALE_VERSION` the record is reloaded, the change is explained, and the typed justification is kept for a re-submit. On `ALREADY_DECIDED` the draft stays visible but read-only, with who decided it and when.
-- **Due-date urgency**: Overdue (before today) and Due soon (today to two days ahead), by calendar day in the viewer's time zone, for pending requests only.
-- **Detail**: a drawer over the queue for fast triage, and a full page at `/requests/:id` for links, audits and new tabs. Both render the same component in two layouts.
-- **Default view**: pending requests, most urgent due date first, 10 per page.
+Each open point, what I chose, and why.
+
+- **Queue overview → quick views.** One-click views: all pending, then pending by each risk flag. I removed live counts per view: the API can't return counts and the page in one response, and separate requests made the screen disagree with itself (a chip said 18, the list said 19). The current view's count comes with its rows, so it's always right.
+- **View state in the URL.** Filters, search, sort, page and the open request live in the URL, not in memory. A refresh, a shared link or Back/Forward restores the exact view, and one path (URL → query → request) serves every way of changing it.
+- **No global store.** Server data lives in TanStack Query's cache and the view in the URL; what's left (a draft, a selection) belongs to one component. A store would only hold a second copy of server data that can go stale.
+- **Drawer and a separate page.** The drawer keeps the reviewer in the queue, with filters and place intact, for fast triage. The full page at `/requests/:id` is for links from email, tickets or audits. Both render the same `RequestReview`, so they can't drift apart.
+- **Selection doesn't survive page changes.** Bulk acts only on rows the reviewer can see on the current page; changing filters, sort or page clears the selection. Rows on other pages may have changed or been decided since they were loaded, and acting on what you can't see is unsafe in an audit tool. "Select all 4,000 matching" would be a server-side job, not a client selection.
+- **No optimistic updates.** Showing an outcome before the server confirms it would contradict "never show a decision that didn't happen", and conflicts are expected in a shared queue. The dialog stays busy and the UI changes only on the server's answer.
+- **Nothing changes under an open dialog.** While a dialog or the drawer is open, returning to the window doesn't refresh the data, and a bulk dialog keeps the rows it was opened with. Anything another admin did meanwhile comes back as an honest result (a `409`, or "Already decided" per item).
+- **Inline validation.** The UI mirrors the server's rules (deny needs a justification; approving a risk-flagged request needs one) from one file, `requests/shared/rules.ts`, so a reviewer is blocked before any request. The server's `422` is still handled. In production the rules would come from a policy engine behind the service, and only that file would change.
+- **Conflict recovery.** On `409 STALE_VERSION` the record is reloaded, the change explained, and the typed justification kept for a re-submit. On `ALREADY_DECIDED` the draft stays visible but read-only, with who decided it and when.
+- **Due-date urgency.** Overdue (before today) and Due soon (today to two days ahead), by calendar day in the viewer's time zone, for pending requests only.
+- **Default view.** Pending requests, most urgent due date first, 10 per page: what a triage shift starts with.
 - **Search** is case-insensitive as specified, and also ignores accents ("Tomas" finds "Tomás"): administrators type names without them.
 
 ## 100,000 open requests
