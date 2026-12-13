@@ -65,7 +65,7 @@ test.describe('bulk decisions', () => {
   test.describe('when the network fails', () => {
     test.use({ allowHttpErrors: true });
 
-    test('nothing is saved, rows return to Pending and the draft is kept', async ({ page }) => {
+    test('nothing is saved, rows stay Pending and the draft is kept', async ({ page }) => {
       await page.route('**/requests/bulk-decision', (route) => route.abort('connectionrefused'));
       await page.goto('/requests');
       const row = page.getByRole('row').nth(1);

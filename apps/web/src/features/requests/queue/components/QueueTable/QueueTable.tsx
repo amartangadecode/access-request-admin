@@ -1,6 +1,5 @@
 import { QueryTable } from '@ping/core/composite/QueryTable';
 import { useMemo } from 'react';
-import { useBulkRowStatus } from '../../api';
 import { queueColumns } from '../../config/queueColumns';
 import { PAGE_SIZES, queueFilters, queueLabels } from '../../config/queueConfig';
 import type { QueueTableProps } from './QueueTable.types';
@@ -8,16 +7,14 @@ import type { QueueTableProps } from './QueueTable.types';
 /** The queue's QueryTable: columns, filters, copy and selection, wired to the queue and the drawer. */
 export function QueueTable({ queue, drawer }: QueueTableProps) {
   const { filter, data, selection } = queue;
-  const overrides = useBulkRowStatus();
   const columns = useMemo(
     () =>
       queueColumns({
         // Plain click opens the drawer; the href (new tab, copy link) is the full page.
         hrefFor: (id) => `/requests/${encodeURIComponent(id)}`,
         onOpen: drawer.open,
-        statusOverride: (id) => overrides.get(id),
       }),
-    [drawer.open, overrides],
+    [drawer.open],
   );
 
   return (
@@ -38,8 +35,7 @@ export function QueueTable({ queue, drawer }: QueueTableProps) {
       selection={{
         selectedIds: selection.selectedIds,
         onChange: selection.select,
-        // A row whose decision is under way or just made can't be picked again.
-        isSelectable: (row) => selection.isSelectable(row) && !overrides.has(row.requestId),
+        isSelectable: selection.isSelectable,
         rowLabel: (r) => `Select ${r.requestId}`,
         allLabel: 'Select all pending requests on this page',
       }}

@@ -1,5 +1,5 @@
 import type { BulkDecisionResponse } from '@ping/api-client/access-requests';
-import { act, waitFor, screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { apiError, deferred, fakeClient, makeRequest, renderWithServices } from '../../../../../../test/fixtures';
@@ -48,10 +48,10 @@ describe('bulk decisions', () => {
     expect(within(dialog).getByRole('textbox')).toHaveAccessibleDescription(/1 of the selected requests is risk-flagged/);
   });
 
-  it('sends each item with its version, shows rows as "Approving…" until the server answers, then per-item results', async () => {
+  it('sends each item with its version, then shows per-item results', async () => {
     const pending = deferred<BulkDecisionResponse>();
     const bulkDecide = vi.fn(() => pending.promise);
-    const { user, check, statusOf, pageCalls } = setup(bulkDecide);
+    const { user, check, pageCalls } = setup(bulkDecide);
     await user.click(await check('ar-a'));
     await user.click(await check('ar-b'));
     await user.click(within(screen.getByRole('region', { name: 'Bulk actions' })).getByRole('button', { name: 'Approve' }));
@@ -67,8 +67,6 @@ describe('bulk decisions', () => {
         { requestId: 'ar-b', version: 3 },
       ],
     });
-    expect(statusOf('ar-a')).toHaveTextContent('Approving…');
-    expect(statusOf('ar-b')).toHaveTextContent('Approving…');
 
     const before = pageCalls();
     await act(async () =>
@@ -103,7 +101,7 @@ describe('bulk decisions', () => {
     expect(await check('ar-b')).toBeChecked();
   });
 
-  it('a network failure rolls every row back and keeps the draft', async () => {
+  it('a network failure saves nothing, keeps the draft and offers Try again', async () => {
     const pending = deferred<BulkDecisionResponse>();
     const { user, check, statusOf } = setup(vi.fn(() => pending.promise));
     await user.click(await check('ar-a'));
@@ -111,11 +109,10 @@ describe('bulk decisions', () => {
     const dialog = screen.getByRole('dialog', { name: 'Deny 1 request' });
     await user.type(within(dialog).getByRole('textbox'), 'Draft');
     await user.click(within(dialog).getByRole('button', { name: 'Deny 1' }));
-    expect(statusOf('ar-a')).toHaveTextContent('Denying…');
     await act(async () => pending.reject(apiError('NETWORK')));
-    // Row statuses follow the mutation, whose updates TanStack delivers on the next tick.
-    await waitFor(() => expect(statusOf('ar-a')).toHaveTextContent('Pending'));
-    expect(within(dialog).getByRole('alert')).toHaveTextContent('Nothing was saved');
+    // The mutation's error state arrives on the next tick.
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('Nothing was saved');
+    expect(statusOf('ar-a')).toHaveTextContent('Pending');
     expect(within(dialog).getByRole('textbox')).toHaveValue('Draft');
     expect(within(dialog).getByRole('button', { name: 'Try again' })).toBeEnabled();
   });

@@ -1,9 +1,7 @@
 import { Badge } from '@ping/core/primitives/Badge';
 import type { Column } from '@ping/core/primitives/Table';
-import { decisionOutcome } from '../../shared/rules';
-import { DECISION, SORT_DIRECTION, SORT_KEY, type AccessRequest } from '@ping/api-client/access-requests';
+import { SORT_DIRECTION, SORT_KEY, type AccessRequest } from '@ping/api-client/access-requests';
 import type { MouseEvent } from 'react';
-import type { RowStatusOverride } from '../QueuePage.types';
 import { EMPTY, formatDate, orEmpty } from '@ping/core/format';
 import {
   priorityLabel,
@@ -23,8 +21,6 @@ interface ColumnDeps {
   /** The request's own URL, used by modified clicks (new tab) and copy-link. */
   hrefFor: (requestId: string) => string;
   onOpen: (requestId: string) => void;
-  /** Optimistic status for rows being decided in bulk. */
-  statusOverride?: (requestId: string) => RowStatusOverride | undefined;
 }
 
 /**
@@ -33,7 +29,7 @@ interface ColumnDeps {
  * table's fixed layout that keeps columns stable across pages, and a narrow
  * container scrolls the table sideways instead of crushing text.
  */
-export function queueColumns({ hrefFor, onOpen, statusOverride }: ColumnDeps): Column<AccessRequest>[] {
+export function queueColumns({ hrefFor, onOpen }: ColumnDeps): Column<AccessRequest>[] {
   const open = (requestId: string) => (event: MouseEvent<HTMLAnchorElement>) => {
     // Plain click opens the panel; modified clicks keep browser behavior (new tab etc.).
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
@@ -130,15 +126,7 @@ export function queueColumns({ hrefFor, onOpen, statusOverride }: ColumnDeps): C
       id: 'status',
       header: 'Status',
       width: '7rem',
-      cell: (r) => {
-        const override = statusOverride?.(r.requestId);
-        if (override && !override.confirmed) {
-          // Optimistic: shows the decision is under way, never claims its outcome.
-          return <Badge tone="info">{override.decision === DECISION.APPROVE ? 'Approving…' : 'Denying…'}</Badge>;
-        }
-        const status = override ? decisionOutcome(override.decision) : r.status;
-        return <Badge tone={statusTone(status)}>{statusLabel(status)}</Badge>;
-      },
+      cell: (r) => <Badge tone={statusTone(r.status)}>{statusLabel(r.status)}</Badge>,
     },
   ];
 }

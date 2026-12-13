@@ -1,4 +1,4 @@
-import type { DecisionValue, RequestStatus, RequestType, RiskFlag, SortKey } from '@ping/api-client/access-requests';
+import type { RequestStatus, RequestType, RiskFlag, SortKey } from '@ping/api-client/access-requests';
 import type { QueryTableState } from '@ping/core/composite/QueryTable';
 
 /**
@@ -14,9 +14,3 @@ export type QueueFilters = {
 
 /** What the queue is showing: core's query-table state with the queue's filters and the API's sort keys. */
 export type QueueQuery = QueryTableState<QueueFilters, SortKey>;
-
-/** A row's status while a bulk decision is in flight (confirmed: false) or just confirmed by the server. */
-export interface RowStatusOverride {
-  decision: DecisionValue;
-  confirmed: boolean;
-}
