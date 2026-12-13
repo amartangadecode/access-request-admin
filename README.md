@@ -4,50 +4,16 @@ A triage dashboard for access request administrators: a server-paginated queue w
 
 ## Run it
 
-> Requires **Node 22+**.
+Requires **Node 22+**.
 
 ```bash
-./run.sh
+./run.sh     # installs on first run, starts both, prints the URLs
 ```
 
-Installs dependencies (first run only), starts both apps and prints their URLs. `Ctrl+C` stops both.
-
-| App           | URL                              |
-| ------------- | -------------------------------- |
-| **Dashboard** | http://localhost:5173/requests   |
-| **Mock API**  | http://localhost:4000/requests   |
-
-**Worth trying**
-
-- **Two administrators:** open the dashboard in two windows and decide the same request in both. The second gets a clear conflict, never a false success.
-- **Another dataset:** `DATA_PATH=/path/to/requests.json ./run.sh`
-- **No artificial delay:** `API_LATENCY_MS=0 ./run.sh` (it's 800 ms by default, so loading states are visible).
-
-> The provided dataset's due dates are in September 2026, so today every pending request shows as **Overdue**.
-
-<details>
-<summary><b>Options</b> (environment variables, all optional)</summary>
-
-| Variable                | Default                       | What it does                                     |
-| ----------------------- | ----------------------------- | ------------------------------------------------ |
-| `DATA_PATH`             | `./data/requests.json`        | Dataset the API loads at startup                 |
-| `API_LATENCY_MS`        | `800`                         | Artificial API delay; `0` turns it off           |
-| `API_PORT` / `WEB_PORT` | `4000` / `5173`               | Ports                                            |
-| `VITE_USER_NAME`        | `Jordan Lee`                  | Administrator recorded as the decider            |
-| `API_PROXY_TARGET`      | `http://localhost:$API_PORT`  | Where the dashboard's `/api` calls are forwarded |
-
-</details>
-
-**Other commands**
-
-| Command                          | What it does                               |
-| -------------------------------- | ------------------------------------------ |
-| `npm test`                       | Unit tests (Vitest)                        |
-| `npm run test:e2e`               | End-to-end tests (Playwright; uses your installed Chrome) |
-| `npm run typecheck`              | TypeScript across every workspace          |
-| `npm run check`                  | Lint + formatting (Biome)                  |
-| `npm run generate`               | Regenerate API types from the OpenAPI spec |
-| `npm run storybook -w @ping/core`| Component library                          |
+- **Dashboard** http://localhost:5173/requests · **Mock API** http://localhost:4000/requests
+- **Two administrators:** open two windows and decide the same request in both; the second gets a clear conflict.
+- **Another dataset:** `DATA_PATH=/path/to/requests.json ./run.sh` (other options are listed at the top of `run.sh`). The provided one is dated September 2026, so its pending requests show as overdue.
+- **Tests:** `npm test` (unit) · `npm run test:e2e` (end-to-end, needs Chrome)
 
 ## Repository layout
 
