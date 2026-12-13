@@ -81,16 +81,16 @@ Each open point, what I chose, and why.
 
 ## 100,000 open requests
 
-What breaks first is the API, not the UI: every list request filters and sorts the whole array in memory, and `search` is a substring scan. In production that becomes a database with indexes on status, type, risk flag, due date and requested date, and a full-text index for search.
+**What already holds up.** The UI never holds more than one page: pagination, filters, sort and search all run on the server. The previous page stays on screen while the next loads, a newer request cancels the one in flight, search is debounced, and bulk acts only on visible rows. Rendering 25–100 rows is cheap at any queue size.
 
-Then:
+**What breaks first: page numbers.** At 100,000 requests, "page 2,731 of 4,000" means nothing to a reviewer, and offset pages shift under them as others decide requests (a row can be skipped or shown twice).
 
-- **Offset pagination** gets slow and unstable on deep pages (rows shift while you page). Switch to cursor pagination keyed on the sort column plus `requestId`; the URL would hold a cursor instead of a page number.
-- **`total`** on every request costs a count over a large filtered set. Return it approximately, or only on the first page.
-- **Quick views** would need counts from the server: facet counts in the list response, computed with the same snapshot as the page.
-- **Bulk** stays capped at 100 items per call (the API enforces it). "Select all 4,000 matching" would be a server-side job with progress, not a list of ids.
+**What I would change:**
 
-The UI already holds up: it only ever has one page in memory, requests are cancelled when superseded, and search is debounced.
+- **Date-based pagination.** Page by due date instead of page number: "Next" continues after the last due date shown (with the request ID as tie-break), so pages don't shift when rows are decided, and the reviewer can jump to a date ("due this week", "due before 30 Sep") instead of guessing a page.
+- **Start from a narrow view.** At this scale nobody triages "all pending". Default to what's urgent (overdue and due soon), and make quick views and saved filters the main way in.
+- **Prefetch the next page,** so paging feels instant.
+- **"Select all matching" as a tracked job:** a bulk action over thousands of requests needs its own progress and results view, not a selection of row checkboxes.
 
 ## Two administrators on the same queue
 
