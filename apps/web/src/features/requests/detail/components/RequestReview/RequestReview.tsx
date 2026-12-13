@@ -1,9 +1,10 @@
 import type { DecisionValue } from '@ping/api-client/access-requests';
-import { type ReactNode, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { statusLabel } from '../../../shared/mappers';
 import { useRequest } from '../../api';
 import { DecisionDialog } from '../DecisionDialog';
-import { type Layout, RequestContent } from '../RequestDetail';
+import { RequestContent } from '../RequestDetail';
+import type { DetailsProps, RequestReviewProps } from './RequestReview.types';
 import { RequestActions } from './RequestActions';
 import { RequestReviewContext, useRequestReview } from './RequestReviewContext';
 
@@ -13,7 +14,7 @@ import { RequestReviewContext, useRequestReview } from './RequestReviewContext';
  * needs them (the drawer's body and footer, the page's header), and read the
  * request from here, so no screen wires them together.
  */
-export function RequestReview({ requestId, children }: { requestId: string; children: ReactNode }) {
+export function RequestReview({ requestId, children }: RequestReviewProps) {
   const request = useRequest(requestId);
   const [decision, setDecision] = useState<DecisionValue | null>(null);
   const [announcement, setAnnouncement] = useState('');
@@ -37,14 +38,6 @@ export function RequestReview({ requestId, children }: { requestId: string; chil
       )}
     </RequestReviewContext.Provider>
   );
-}
-
-interface DetailsProps {
-  layout: Layout;
-  /** Split layout: shown as the page title before the record loads. */
-  placeholderTitle?: string;
-  /** Split layout: next to the title, e.g. <RequestReview.Actions />. */
-  actions?: ReactNode;
 }
 
 /** The request's detail, with loading and error states, in the drawer's or the page's layout. */

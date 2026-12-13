@@ -1,16 +1,7 @@
-import type { DecisionValue } from '@ping/api-client/access-requests';
 import { createContext, useContext } from 'react';
-import type { RequestHandle } from '../../RequestDetailPage.types';
+import type { RequestReviewValue } from './RequestReview.types';
 
-/* What RequestReview shares with its parts (Details, Actions). */
-
-interface RequestReviewValue {
-  request: RequestHandle;
-  /** Opens the decision dialog for this request. */
-  startDecision: (decision: DecisionValue) => void;
-  /** The last confirmed decision, for screen readers ("ar-1 approved."). */
-  announcement: string;
-}
+/* The context RequestReview shares with its parts (Details, Actions). */
 
 export const RequestReviewContext = createContext<RequestReviewValue | null>(null);
 
