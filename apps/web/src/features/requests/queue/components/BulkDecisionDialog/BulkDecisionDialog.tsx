@@ -5,7 +5,7 @@ import { Dialog } from '@ping/core/primitives/Dialog';
 import { useRef, useState } from 'react';
 import { useBulkDecide } from '../../api';
 import { DecisionAlert, DecisionFormDialog } from '../../../shared/components/DecisionFormDialog';
-import { BulkSummary } from '../BulkSummary/BulkSummary';
+import { BulkSummary } from '../BulkSummary';
 import { bulkJustificationError, bulkNeedsJustification } from '../../utils';
 import styles from './BulkDecisionDialog.module.css';
 

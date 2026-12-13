@@ -1,7 +1,7 @@
 import { DECISION, isBulkFailure, type DecisionValue } from '@ping/api-client/access-requests';
 import { Button } from '@ping/core/primitives/Button';
 import { useState } from 'react';
-import { BulkDecisionDialog } from '../BulkDecisionDialog/BulkDecisionDialog';
+import { BulkDecisionDialog } from '../BulkDecisionDialog';
 import type { RowSelection } from '../../hooks/useSelection';
 import styles from './BulkActions.module.css';
 
