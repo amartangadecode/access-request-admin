@@ -56,7 +56,7 @@ test.describe('single decision', () => {
     expect(posts).toHaveLength(0);
   });
 
-  test('while the decision is being sent: a loading button, and the dialog cannot be closed', async ({ page, api }) => {
+  test('while the decision is being sent: the whole dialog is busy and cannot be used or closed', async ({ page, api }) => {
     const request = await pendingRequest(api, { flagged: false });
     let release: () => void = () => {};
     const held = new Promise<void>((resolve) => {
@@ -71,14 +71,17 @@ test.describe('single decision', () => {
     const dialog = page.getByRole('dialog', { name: `Approve ${request.requestId}` });
     await dialog.getByRole('button', { name: 'Approve' }).click();
 
-    const submit = dialog.getByRole('button', { name: 'Approve' });
-    await expect(submit).toHaveAttribute('aria-busy', 'true');
-    await expect(submit).toBeDisabled();
-    await page.screenshot({ path: '/private/tmp/claude-501/-Users-amartangade-Documents-Ping/6fe65459-c1a0-4aea-abb2-328700cb7077/scratchpad/loading.png' });
+    await expect(dialog).toHaveAttribute('aria-busy', 'true');
+    await expect(dialog.getByRole('button', { name: 'Approve' })).toBeDisabled();
+    await page.screenshot({
+      path: '/private/tmp/claude-501/-Users-amartangade-Documents-Ping/6fe65459-c1a0-4aea-abb2-328700cb7077/scratchpad/loading.png',
+    });
     await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
     await expect(dialog.getByRole('button', { name: 'Close dialog' })).toBeDisabled();
     await page.keyboard.press('Escape');
     await page.mouse.click(5, 5); // the backdrop
+    await dialog.getByRole('textbox').click({ force: true }); // inside: the cover takes the click
+    await expect(dialog.getByRole('textbox')).not.toBeFocused();
     await expect(dialog).toBeVisible();
 
     release();

@@ -118,7 +118,7 @@ describe('DecisionDialog: submitting', () => {
     await user.type(field(), 'Reason');
     await user.click(submitButton());
     expect(submitButton()).toBeDisabled();
-    expect(submitButton()).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('dialog')).toHaveAttribute('aria-busy', 'true');
     await user.click(submitButton());
     expect(decide).toHaveBeenCalledTimes(1);
   });

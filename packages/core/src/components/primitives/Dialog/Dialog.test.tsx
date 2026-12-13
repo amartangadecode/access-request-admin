@@ -89,6 +89,21 @@ describe('Dialog', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('busy: marked aria-busy and cannot be dismissed in any way', async () => {
+    const onClose = vi.fn();
+    render(
+      <Dialog open busy onClose={onClose} title="Decide" closeLabel="Close dialog">
+        <p>Body</p>
+      </Dialog>,
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('button', { name: 'Close dialog' })).toBeDisabled();
+    fireEvent(dialog, new Event('cancel', { cancelable: true }));
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
   it('focuses initialFocus once open', () => {
     render(<WithField />);
     expect(screen.getByRole('textbox', { name: 'Justification' })).toHaveFocus();

@@ -29,7 +29,7 @@ export function DecisionFormDialog(props: DecisionFormDialogProps) {
     <Dialog
       open
       onClose={onClose}
-      dismissible={!submitting}
+      busy={submitting}
       closeLabel="Close dialog"
       initialFocus={fieldRef}
       title={title}
@@ -44,7 +44,7 @@ export function DecisionFormDialog(props: DecisionFormDialogProps) {
             <Button onClick={onClose} disabled={submitting}>
               Cancel
             </Button>
-            <Button variant="primary" type="submit" form={formId} loading={submitting}>
+            <Button variant="primary" type="submit" form={formId} disabled={submitting}>
               {failure ? 'Try again' : props.submitLabel}
             </Button>
           </>
