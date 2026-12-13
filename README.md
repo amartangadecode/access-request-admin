@@ -42,7 +42,12 @@ packages/
 
 ### Application
 
-- **Structure**: lazy-loaded routes (queue, detail, profile); every feature folder follows one template (component, `api.ts`, `utils.ts`, `hooks/`).
+- **Structure**: lazy-loaded routes (queue, detail, profile), each laid out like a core component: `Page.tsx`, `.types.ts`, `.module.css`, `.test.tsx`, one `api.ts` and `utils.ts`, then `hooks/`, `config/`, `components/` (one component per folder).
+- **Request review** (drawer and full page):
+  - **Compound component**: `RequestReview` loads the request and owns the decision flow; `RequestReview.Details` and `RequestReview.Actions` read it from context and go wherever a screen needs them (drawer body and footer, page header).
+  - **Logic apart from look**: `DecisionDialog` and `BulkDecisionDialog` hold the rules, the call and the error handling; both render one shared `DecisionFormDialog`.
+  - **State from the mutation**: submitting, saved and "not saved" come from TanStack's mutation; only the draft, its validation and a `409` conflict are local.
+  - **One rules seam**: inline validation comes from `shared/rules.ts`, mirroring the server's rules.
 - **State**:
   - URL — filters, search, sort, page, open request: bookmarkable, survives reload and Back/Forward.
   - TanStack Query — server data and in-flight decisions; one invalidation after any decision.
