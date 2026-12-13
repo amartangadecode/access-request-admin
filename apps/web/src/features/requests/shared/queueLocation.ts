@@ -1,9 +1,8 @@
 /**
- * Carrying the queue's view (filters, sort, page and the open request) to the
- * full-page detail in router state, so "Back to requests" returns exactly
- * where the reviewer was, drawer included, like the browser's Back. A page
- * opened directly (new tab, bookmark, email link) has no state and returns to
- * the default queue.
+ * Carrying the queue's view (filters, sort, page) to the full-page detail in
+ * router state, so "Back to requests" returns to that list. A page opened
+ * directly (new tab, bookmark, email link) has no state and returns to the
+ * default queue.
  */
 export interface QueueLocationState {
   queueSearch?: string;
