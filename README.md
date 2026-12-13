@@ -38,6 +38,7 @@ packages/
 - **API client**: created once with middleware (identity header, `401` handling), calling same-origin `/api`. Scales by service: a new microservice is one new folder — types generated from its spec plus a small typed client.
 - **UI library (Storybook)**: presentational primitives and composites, no business rules, all data via props; reusable across apps. Patterns: controlled components, slots for layout, render props for links (no router dependency), config for fixed structures (columns, filters, nav).
 - **Styling**: design tokens (CSS variables, light/dark) and CSS Modules — scoped, no runtime cost.
+- **Quality gates**: strict TypeScript, Biome lint and formatting, and unit tests (Testing Library, axe on every core component); a test enforces that core primitives import no other component.
 
 ### Application
 
