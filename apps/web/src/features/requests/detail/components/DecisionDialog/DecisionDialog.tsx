@@ -1,27 +1,14 @@
 import { ERROR_CODE, isAccessRequestsError } from '@ping/api-client/access-requests';
 import { normalizeJustification, isJustificationRequired, validateDecision } from '../../../shared/rules';
-import type { AccessRequest, DecisionValue } from '@ping/api-client/access-requests';
 import { useRef, useState } from 'react';
 import { useDecideRequest } from '../../api';
-import { formatDateTime } from '@ping/core/format';
-import { DecisionAlert, DecisionFormDialog } from '../../../shared/components/DecisionFormDialog';
-import { statusLabel } from '../../../shared/mappers';
+import { DecisionAlert } from '../../../shared/components/DecisionAlert';
+import { DecisionFormDialog } from '../../../shared/components/DecisionFormDialog';
+import { DECISION_VERB } from '../../../shared/mappers';
 import type { ConflictKind } from '../../RequestDetailPage.types';
-import { conflictKind, failureMessage, isConflict } from '../../utils';
+import { conflictAlert, conflictKind, failureMessage, isConflict } from '../../utils';
+import type { DecisionDialogProps } from './DecisionDialog.types';
 import styles from './DecisionDialog.module.css';
-
-export interface DecisionDialogProps {
-  /** The latest known record; after a conflict refresh this carries the new version. */
-  request: AccessRequest;
-  decision: DecisionValue;
-  onClose: () => void;
-  /** Called after the server accepted the decision (the cache is already updated). */
-  onDecided: (updated: AccessRequest) => void;
-  /** Refetches the record; resolves with it (or undefined if that failed). */
-  refresh: () => Promise<AccessRequest | undefined>;
-}
-
-const VERB: Record<DecisionValue, string> = { APPROVE: 'Approve', DENY: 'Deny' };
 
 /**
  * One decision on one request. Submitting and "not saved" follow the
@@ -37,6 +24,7 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
   const fieldRef = useRef<HTMLTextAreaElement>(null);
 
   const required = isJustificationRequired(decision, request);
+  const alert = conflict && conflictAlert(conflict, request);
   const submitting = decide.isPending;
   const finalConflict = conflict === ERROR_CODE.ALREADY_DECIDED;
   const errorCode = isAccessRequestsError(decide.error) ? decide.error.code : undefined;
@@ -78,7 +66,7 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
     <DecisionFormDialog
       title={
         <>
-          {VERB[decision]} <span className={styles.requestId}>{request.requestId}</span>
+          {DECISION_VERB[decision]} <span className={styles.requestId}>{request.requestId}</span>
         </>
       }
       description={`${request.requester.name} → ${request.resource.name}`}
@@ -93,7 +81,7 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
       fieldError={fieldError}
       readOnly={finalConflict}
       submitting={submitting}
-      submitLabel={failed ? 'Try again' : VERB[decision]}
+      submitLabel={failed ? 'Try again' : DECISION_VERB[decision]}
       failure={
         failed && (
           <DecisionAlert tone="danger" title="Your decision was not saved.">
@@ -105,25 +93,11 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
       onSubmit={submit}
       onClose={onClose}
     >
-      {conflict && <ConflictMessage kind={conflict} request={request} />}
+      {alert && (
+        <DecisionAlert tone={alert.tone} title={alert.title}>
+          {alert.message}
+        </DecisionAlert>
+      )}
     </DecisionFormDialog>
-  );
-}
-
-function ConflictMessage({ kind, request }: { kind: ConflictKind; request: AccessRequest }) {
-  if (kind === ERROR_CODE.STALE_VERSION) {
-    return (
-      <DecisionAlert tone="warning" title="This request changed while you were reviewing it.">
-        The details now show the latest version. Check them, then submit again; your justification is kept.
-      </DecisionAlert>
-    );
-  }
-  const { decision } = request;
-  return (
-    <DecisionAlert tone="danger" title="Your decision was not saved.">
-      {decision
-        ? `${decision.decidedBy} already ${statusLabel(decision.outcome).toLowerCase()} this request on ${formatDateTime(decision.decidedAt)}.`
-        : `This request is ${statusLabel(request.status).toLowerCase()} and can no longer be decided.`}
-    </DecisionAlert>
   );
 }

@@ -2,13 +2,9 @@ import { Drawer } from '@ping/core/primitives/Drawer';
 import { Link, useLocation } from 'react-router';
 import { setParams } from '@ping/core/url';
 import type { QueueLocationState } from '../../../shared/queueLocation';
+import type { RequestDrawerProps } from './RequestDrawer.types';
 import styles from './RequestDrawer.module.css';
 import { RequestReview } from '../../../detail';
-
-interface RequestDrawerProps {
-  requestId: string;
-  onClose: () => void;
-}
 
 /**
  * The request in a modal drawer over the queue. Modal on purpose: while a

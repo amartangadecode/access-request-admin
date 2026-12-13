@@ -1,24 +1,16 @@
 import { normalizeJustification } from '../../../shared/rules';
-import type { AccessRequest, BulkResult, DecisionValue } from '@ping/api-client/access-requests';
 import { Button } from '@ping/core/primitives/Button';
 import { Dialog } from '@ping/core/primitives/Dialog';
 import { useRef, useState } from 'react';
 import { useBulkDecide } from '../../api';
-import { DecisionAlert, DecisionFormDialog } from '../../../shared/components/DecisionFormDialog';
+import { DecisionAlert } from '../../../shared/components/DecisionAlert';
+import { DecisionFormDialog } from '../../../shared/components/DecisionFormDialog';
+import { DECISION_VERB } from '../../../shared/mappers';
 import { BulkSummary } from '../BulkSummary';
 import { bulkJustificationError, bulkNeedsJustification } from '../../utils';
+import type { BulkDecisionDialogProps } from './BulkDecisionDialog.types';
 import styles from './BulkDecisionDialog.module.css';
 
-interface BulkDecisionDialogProps {
-  /** The selected requests, with the versions currently shown in the queue. */
-  requests: AccessRequest[];
-  decision: DecisionValue;
-  onClose: () => void;
-  /** The server answered with per-item results. */
-  onResults: (results: BulkResult[]) => void;
-}
-
-const VERB: Record<DecisionValue, string> = { APPROVE: 'Approve', DENY: 'Deny' };
 const MAX_LISTED = 8;
 
 /**
@@ -60,7 +52,7 @@ export function BulkDecisionDialog({ requests, decision, onClose, onResults }: B
         open
         onClose={onClose}
         closeLabel="Close dialog"
-        title={`${VERB[decision]}: results`}
+        title={`${DECISION_VERB[decision]}: results`}
         footer={
           <Button variant="primary" onClick={onClose}>
             Close
@@ -74,7 +66,7 @@ export function BulkDecisionDialog({ requests, decision, onClose, onResults }: B
 
   return (
     <DecisionFormDialog
-      title={`${VERB[decision]} ${count} ${noun}`}
+      title={`${DECISION_VERB[decision]} ${count} ${noun}`}
       justification={justification}
       onJustificationChange={(value) => {
         setJustification(value);
@@ -85,7 +77,7 @@ export function BulkDecisionDialog({ requests, decision, onClose, onResults }: B
       required={required}
       fieldError={fieldError}
       submitting={submitting}
-      submitLabel={failed ? 'Try again' : `${VERB[decision]} ${count}`}
+      submitLabel={failed ? 'Try again' : `${DECISION_VERB[decision]} ${count}`}
       failure={failed && <DecisionAlert tone="danger">Nothing was saved. Check your connection and try again.</DecisionAlert>}
       onSubmit={submit}
       onClose={onClose}

@@ -1,2 +1,2 @@
-export type { Layout } from './RequestDetail';
 export { RequestContent } from './RequestDetail';
+export type { Layout, RequestContentProps } from './RequestDetail.types';

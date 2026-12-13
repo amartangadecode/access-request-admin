@@ -22,6 +22,7 @@ import {
 } from '../../../shared/mappers';
 import type { RequestHandle } from '../../RequestDetailPage.types';
 import { ActivityIcon, CalendarIcon, ClockIcon, ManagerIcon, NoteIcon, PersonIcon, PriorityIcon, ShieldIcon, StatusIcon } from './icons';
+import type { HeadingLevel, RequestContentProps } from './RequestDetail.types';
 import styles from './RequestDetail.module.css';
 
 /*
@@ -31,9 +32,6 @@ import styles from './RequestDetail.module.css';
  * - layout "split" (page): title and actions on top, narrative left, properties right
  * The parts below are private, so the two screens can't arrange them differently.
  */
-
-type HeadingLevel = 1 | 2 | 3 | 4;
-export type Layout = 'stacked' | 'split';
 
 /** Focuses the page title when it mounts (a stable ref callback runs only on mount). */
 const focusOnMount = (element: HTMLElement | null) => element?.focus();
@@ -263,15 +261,6 @@ function RequestStatus({ request }: { request: RequestHandle }) {
       )}
     </div>
   );
-}
-
-interface RequestContentProps {
-  request: RequestHandle;
-  layout: Layout;
-  /** Split layout: shown before the record loads, as the page title. */
-  placeholderTitle?: string;
-  /** Split layout: next to the title (e.g. Approve / Deny). */
-  actions?: ReactNode;
 }
 
 /** A request's detail with its loading and error states, in the drawer's or the page's layout. */

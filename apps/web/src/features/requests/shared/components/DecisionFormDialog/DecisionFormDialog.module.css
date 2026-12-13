@@ -4,23 +4,4 @@
     flex-direction: column;
     gap: var(--space-3);
   }
-
-  .alert {
-    padding: var(--space-3);
-    border-radius: var(--radius-md);
-    font-size: var(--font-size-sm);
-
-    &[data-tone="danger"] {
-      background: var(--color-danger-bg);
-      color: var(--color-danger-fg);
-    }
-    &[data-tone="warning"] {
-      background: var(--color-warning-bg);
-      color: var(--color-warning-fg);
-    }
-  }
-
-  .alertTitle {
-    font-weight: var(--font-weight-semibold);
-  }
 }

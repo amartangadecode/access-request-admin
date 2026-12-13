@@ -1,17 +1,11 @@
 import type { RiskFlag } from '@ping/api-client/access-requests';
-import { Chip, type ChipProps } from '@ping/core/primitives/Chip';
+import { Chip } from '@ping/core/primitives/Chip';
 import { useId } from 'react';
 import { KNOWN_RISK_FLAGS, riskFlagLabel, riskFlagTone } from '../../../shared/mappers';
 import { PENDING_FILTERS } from '../../config/queueConfig';
 import type { QueueFilters } from '../../QueuePage.types';
+import type { QueueHeaderProps, ViewTone } from './QueueHeader.types';
 import styles from './QueueHeader.module.css';
-
-interface QueueHeaderProps {
-  /** The queue's current filters, to mark the matching view as active. */
-  filters: QueueFilters;
-  /** A view was chosen: apply its filters (replacing the current ones). */
-  onSelect: (filters: QueueFilters) => void;
-}
 
 /** True when exactly these filters are applied (nothing else, e.g. no search). */
 const isView = (filters: QueueFilters, view: QueueFilters) => {
@@ -20,8 +14,6 @@ const isView = (filters: QueueFilters, view: QueueFilters) => {
   const wanted = set(view);
   return applied.size === wanted.length && wanted.every(([k, v]) => applied.get(k) === v);
 };
-
-type ViewTone = NonNullable<ChipProps['tone']>;
 
 const chipTone = (flag: RiskFlag): ViewTone => {
   const tone = riskFlagTone(flag);

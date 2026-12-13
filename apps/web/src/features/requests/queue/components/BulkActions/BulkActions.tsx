@@ -2,14 +2,10 @@ import { DECISION, isBulkFailure, type DecisionValue } from '@ping/api-client/ac
 import { Button } from '@ping/core/primitives/Button';
 import { useState } from 'react';
 import { BulkDecisionDialog } from '../BulkDecisionDialog';
-import type { RowSelection } from '../../hooks/useSelection';
+import type { BulkActionsProps } from './BulkActions.types';
 import styles from './BulkActions.module.css';
 
-/**
- * The floating bar while rows are selected. Choosing Approve or Deny opens
- * the decision dialog with the selected requests.
- */
-export function BulkActions({ bulk }: { bulk: RowSelection }) {
+export function BulkActions({ bulk }: BulkActionsProps) {
   const [decision, setDecision] = useState<DecisionValue | null>(null);
   const { selectedRows } = bulk;
 

@@ -15,6 +15,8 @@ import {
   type RequestStatus,
   type AccessRequest,
   type RequestType,
+  DECISION,
+  type DecisionValue,
 } from '@ping/api-client/access-requests';
 
 const STATUS_LABEL: Record<RequestStatus, string> = {
@@ -30,6 +32,9 @@ const STATUS_TONE: Record<RequestStatus, BadgeTone> = {
   [REQUEST_STATUS.DENIED]: 'danger',
   [REQUEST_STATUS.CANCELLED]: 'neutral',
 };
+
+/** Button and title wording for each decision. */
+export const DECISION_VERB: Record<DecisionValue, string> = { [DECISION.APPROVE]: 'Approve', [DECISION.DENY]: 'Deny' };
 
 const TYPE_LABEL: Record<RequestType, string> = { [REQUEST_TYPE.GRANT]: 'Grant', [REQUEST_TYPE.REVOKE]: 'Revoke' };
 

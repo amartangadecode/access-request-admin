@@ -3,13 +3,7 @@ import { useMemo } from 'react';
 import { useBulkRowStatus } from '../../api';
 import { queueColumns } from '../../config/queueColumns';
 import { PAGE_SIZES, queueFilters, queueLabels } from '../../config/queueConfig';
-import type { Queue } from '../../hooks/useQueue';
-import type { RequestDrawer } from '../../hooks/useRequestDrawer';
-
-interface QueueTableProps {
-  queue: Queue;
-  drawer: RequestDrawer;
-}
+import type { QueueTableProps } from './QueueTable.types';
 
 /** The queue's QueryTable: columns, filters, copy and selection, wired to the queue and the drawer. */
 export function QueueTable({ queue, drawer }: QueueTableProps) {
