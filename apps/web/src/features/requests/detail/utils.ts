@@ -1,4 +1,4 @@
-import { isDecidable } from '@ping/access-requests-policy';
+import { isDecidable } from '../shared/rules';
 import { ERROR_CODE, type AccessRequest } from '@ping/api-client/access-requests';
 import type { ConflictKind } from './RequestDetailPage.types';
 

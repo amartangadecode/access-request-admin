@@ -1,6 +1,6 @@
 import { Button } from '@ping/core/primitives/Button';
 import { VisuallyHidden } from '@ping/core/primitives/VisuallyHidden';
-import { isDecidable } from '@ping/access-requests-policy';
+import { isDecidable } from '../../../shared/rules';
 import { DECISION, type DecisionValue } from '@ping/api-client/access-requests';
 import { useState } from 'react';
 import type { RequestHandle } from '../../RequestDetailPage.types';

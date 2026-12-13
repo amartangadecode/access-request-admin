@@ -6,7 +6,7 @@
 import { URGENCY, dueUrgency, type DueUrgency } from '@ping/core/date';
 import { humanize } from '@ping/core/format';
 import type { BadgeTone } from '@ping/core/primitives/Badge';
-import { isDecidable } from '@ping/access-requests-policy';
+import { isDecidable } from './rules';
 import {
   PRIORITY,
   REQUEST_STATUS,

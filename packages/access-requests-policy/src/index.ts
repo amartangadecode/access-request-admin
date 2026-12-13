@@ -1,8 +1,8 @@
 /*
- * Decision rules shared by the server (422s) and the UI (inline validation),
- * so the two cannot drift. A stand-in for a policy decision point: in
- * production the server would evaluate policy and return per-request
- * requirements instead of the client importing the rule.
+ * The decision rules, shared by the mock API (422s) and the UI (inline
+ * validation) so the two cannot drift. In production the rules would live
+ * server-side, possibly in a policy engine, and the API would return
+ * per-request requirements instead.
  *
  * No dependencies: the rules need only these shapes, which the generated
  * request types satisfy structurally.

@@ -1,6 +1,6 @@
 import { Badge } from '@ping/core/primitives/Badge';
 import type { Column } from '@ping/core/primitives/Table';
-import { decisionOutcome } from '@ping/access-requests-policy';
+import { decisionOutcome } from '../../shared/rules';
 import { DECISION, SORT_DIRECTION, SORT_KEY, type AccessRequest } from '@ping/api-client/access-requests';
 import type { MouseEvent } from 'react';
 import type { RowStatusOverride } from '../QueuePage.types';

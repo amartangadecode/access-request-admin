@@ -12,7 +12,7 @@ import { QUERY_CHANGE, sanitizeFilterValues, type QueryTableChange } from '@ping
 import { oneOf } from '@ping/core/url';
 import type { QueueFilters, QueueQuery } from './QueuePage.types';
 import { queueFilters } from './config/queueConfig';
-import { requiresJustification } from '@ping/access-requests-policy';
+import { isJustificationRequired } from '../shared/rules';
 
 /*
  * Everything that processes the queue's query, as pure functions:
@@ -76,13 +76,13 @@ export function bulkJustificationError(
 ): string | undefined {
   if (justification.trim()) return undefined;
   if (decision === DECISION.DENY) return 'A justification is required to deny requests.';
-  const flagged = requests.filter((r) => requiresJustification(DECISION.APPROVE, r)).length;
+  const flagged = requests.filter((r) => isJustificationRequired(DECISION.APPROVE, r)).length;
   if (flagged === 0) return undefined;
   return `A justification is required: ${flagged} of the selected requests ${flagged === 1 ? 'is' : 'are'} risk-flagged.`;
 }
 
 export const bulkNeedsJustification = (decision: DecisionValue, requests: Pick<AccessRequest, 'riskFlags'>[]): boolean =>
-  requests.some((r) => requiresJustification(decision, r));
+  requests.some((r) => isJustificationRequired(decision, r));
 
 /** Why an item failed, in words a reviewer can act on. */
 const FAILURE_REASON: Record<BulkFailureReason, string> = {

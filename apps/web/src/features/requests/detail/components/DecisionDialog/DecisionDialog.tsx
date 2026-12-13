@@ -1,5 +1,5 @@
 import { ERROR_CODE, isAccessRequestsError } from '@ping/api-client/access-requests';
-import { normalizeJustification, requiresJustification, validateDecision } from '@ping/access-requests-policy';
+import { normalizeJustification, isJustificationRequired, validateDecision } from '../../../shared/rules';
 import type { AccessRequest, DecisionValue } from '@ping/api-client/access-requests';
 import { useRef, useState } from 'react';
 import { useDecideRequest } from '../../api';
@@ -36,7 +36,7 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
   const [conflict, setConflict] = useState<ConflictKind>();
   const fieldRef = useRef<HTMLTextAreaElement>(null);
 
-  const required = requiresJustification(decision, request);
+  const required = isJustificationRequired(decision, request);
   const submitting = decide.isPending;
   const finalConflict = conflict === ERROR_CODE.ALREADY_DECIDED;
   const errorCode = isAccessRequestsError(decide.error) ? decide.error.code : undefined;

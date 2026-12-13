@@ -1,4 +1,4 @@
-import { normalizeJustification } from '@ping/access-requests-policy';
+import { normalizeJustification } from '../../../shared/rules';
 import type { AccessRequest, BulkResult, DecisionValue } from '@ping/api-client/access-requests';
 import { Button } from '@ping/core/primitives/Button';
 import { Dialog } from '@ping/core/primitives/Dialog';

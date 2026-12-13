@@ -1,4 +1,4 @@
-import { isDecidable } from '@ping/access-requests-policy';
+import { isDecidable } from '../../shared/rules';
 import type { AccessRequest } from '@ping/api-client/access-requests';
 import type { ListResult } from '@ping/core/composite/QueryTable';
 import { useMemo, useState } from 'react';
