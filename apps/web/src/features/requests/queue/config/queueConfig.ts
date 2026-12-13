@@ -14,8 +14,8 @@ import type { QueryStateConfig, QueryTableLabels } from '@ping/core/composite/Qu
 
 export const PAGE_SIZES = [10, 25, 50, 100];
 
-/** The queue shows 10 at a time: a screenful to triage. (The API's own default is 25.) */
-const QUEUE_PAGE_SIZE = 10;
+/** The contract's default page size (GET /requests defaults to 25). */
+const QUEUE_PAGE_SIZE = 25;
 
 /** The "all pending" view, used as the default and by the header. */
 export const PENDING_FILTERS: QueueFilters = { status: REQUEST_STATUS.PENDING };

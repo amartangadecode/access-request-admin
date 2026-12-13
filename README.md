@@ -76,7 +76,7 @@ Each open point, what I chose, and why.
 - **Inline validation.** The UI mirrors the server's rules (deny needs a justification; approving a risk-flagged request needs one) from one file, `requests/shared/rules.ts`, so a reviewer is blocked before any request. The server's `422` is still handled. In production the rules would come from a policy engine behind the service, and only that file would change.
 - **Conflict recovery.** On `409 STALE_VERSION` the record is reloaded, the change explained, and the typed justification kept for a re-submit. On `ALREADY_DECIDED` the draft stays visible but read-only, with who decided it and when.
 - **Due-date urgency.** Overdue (before today) and Due soon (today to two days ahead), by calendar day in the viewer's time zone, for pending requests only.
-- **Default view.** Pending requests, most urgent due date first, 10 per page: what a triage shift starts with.
+- **Default view.** Pending requests, most urgent due date first, 25 per page (the API's default): what a triage shift starts with.
 - **Search** is case-insensitive as specified, and also ignores accents ("Tomas" finds "Tomás"): administrators type names without them.
 
 ## 100,000 open requests

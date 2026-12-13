@@ -65,12 +65,12 @@ const write = (query: QueueQuery, current = '') =>
   setParams(new URLSearchParams(current), toQueryParams(query, QUEUE_QUERY_CONFIG)).toString();
 
 describe('queue query from the URL', () => {
-  it('an empty URL is the triage default: pending, most urgent first, 10 per page', () => {
+  it('an empty URL is the triage default: pending, most urgent first, 25 per page', () => {
     expect(read('')).toEqual(DEFAULT_QUEUE_QUERY);
     expect(DEFAULT_QUEUE_QUERY).toMatchObject({
       filters: { status: 'PENDING' },
       sort: { columnId: 'dueDate', direction: 'asc' },
-      pageSize: 10,
+      pageSize: 25,
     });
   });
 
@@ -88,8 +88,8 @@ describe('queue query from the URL', () => {
     ['page=-2', { page: 1 }],
     ['page=abc', { page: 1 }],
     ['page=2.5', { page: 1 }],
-    ['pageSize=1000', { pageSize: 10 }],
-    ['pageSize=30', { pageSize: 10 }],
+    ['pageSize=1000', { pageSize: 25 }],
+    ['pageSize=30', { pageSize: 25 }],
     ['sortBy=password', { sort: { columnId: 'dueDate', direction: 'asc' } }],
     ['sortDir=sideways', { sort: { columnId: 'dueDate', direction: 'asc' } }],
     ['sortBy=requester', { sort: { columnId: 'requester', direction: 'asc' } }],

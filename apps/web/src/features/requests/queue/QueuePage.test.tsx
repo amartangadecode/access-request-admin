@@ -5,14 +5,14 @@ import { fakeClient, makeRequest, renderWithServices } from '../../../../test/fi
 import { QueuePage } from './QueuePage';
 
 describe('QueuePage', () => {
-  it('loads pending requests, most urgent first, 10 per page by default', async () => {
+  it('loads pending requests, most urgent first, 25 per page by default', async () => {
     const client = fakeClient({
       listRequests: vi.fn(async () => ({ items: [makeRequest({ requestId: 'ar-1' })], page: 1, pageSize: 25, total: 1 })),
     });
     renderWithServices(<QueuePage />, { accessRequests: client });
     expect(await screen.findByRole('link', { name: 'ar-1' })).toBeInTheDocument();
     expect(client.listRequests).toHaveBeenCalledWith(
-      expect.objectContaining({ status: 'PENDING', sortBy: 'dueDate', sortDir: 'asc', page: 1, pageSize: 10 }),
+      expect.objectContaining({ status: 'PENDING', sortBy: 'dueDate', sortDir: 'asc', page: 1, pageSize: 25 }),
       expect.anything(),
     );
   });

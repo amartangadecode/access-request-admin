@@ -1,8 +1,18 @@
 import { expect, listRequests, openInDrawer, pendingRequest, results, test } from './fixtures';
 
 /** The colour each kind of tag must have, wherever it appears. */
-const RISK_TONE: Record<string, string> = { SOD_CONFLICT: 'danger', PRIVILEGED_ACCESS: 'warning', DORMANT_90D: 'warning', NEW_REQUESTER: 'warning' };
-const RISK_LABEL: Record<string, string> = { SOD_CONFLICT: 'SoD conflict', PRIVILEGED_ACCESS: 'Privileged', DORMANT_90D: 'Dormant 90d', NEW_REQUESTER: 'New requester' };
+const RISK_TONE: Record<string, string> = {
+  SOD_CONFLICT: 'danger',
+  PRIVILEGED_ACCESS: 'warning',
+  DORMANT_90D: 'warning',
+  NEW_REQUESTER: 'warning',
+};
+const RISK_LABEL: Record<string, string> = {
+  SOD_CONFLICT: 'SoD conflict',
+  PRIVILEGED_ACCESS: 'Privileged',
+  DORMANT_90D: 'Dormant 90d',
+  NEW_REQUESTER: 'New requester',
+};
 const STATUS_TONE: Record<string, string> = { Pending: 'info', Approved: 'success', Denied: 'danger', Cancelled: 'neutral' };
 
 test.describe('loading without flicker', () => {
@@ -19,7 +29,7 @@ test.describe('loading without flicker', () => {
 
   test('changing page keeps the current rows on screen until the next page arrives', async ({ page }) => {
     await page.goto('/requests?status=');
-    await expect(page.getByRole('row')).toHaveCount(11);
+    await expect(page.getByRole('row')).toHaveCount(26);
     const firstRow = await page.getByRole('row').nth(1).textContent();
     let release: () => void = () => {};
     const held = new Promise<void>((r) => {
@@ -31,7 +41,7 @@ test.describe('loading without flicker', () => {
     });
     await page.getByRole('button', { name: 'Next page' }).click();
     // Still the old page (dimmed), not an empty table or a blank screen.
-    await expect(page.getByRole('row')).toHaveCount(11);
+    await expect(page.getByRole('row')).toHaveCount(26);
     await expect(page.getByRole('row').nth(1)).toHaveText(firstRow!);
     await expect(page.getByText('No requests match these filters')).toHaveCount(0);
     release();
@@ -42,15 +52,15 @@ test.describe('loading without flicker', () => {
 test.describe('pagination and search', () => {
   test('search narrows on the server, resets to page 1, and the last page holds the remainder', async ({ page, api }) => {
     const { total } = await listRequests(api);
-    const last = Math.ceil(total / 10);
+    const last = Math.ceil(total / 25);
     await page.goto(`/requests?status=&page=${last}`);
-    await expect(page.getByRole('row')).toHaveCount(total - (last - 1) * 10 + 1);
+    await expect(page.getByRole('row')).toHaveCount(total - (last - 1) * 25 + 1);
     await page.getByRole('searchbox').fill('payroll');
     await expect(page).toHaveURL(/search=payroll/);
     expect(page.url()).not.toMatch(/[?&]page=/);
     const found = await listRequests(api, 'search=payroll');
     await expect(results(page)).toHaveText(`${found.total} ${found.total === 1 ? 'request' : 'requests'}`);
-    for (const item of found.items.slice(0, 10)) {
+    for (const item of found.items.slice(0, 25)) {
       await expect(page.getByRole('link', { name: item.requestId, exact: true })).toBeVisible();
     }
   });
@@ -132,7 +142,7 @@ test.describe('the decision dialog shows what is being decided', () => {
   });
 
   test('bulk: every selected request with its ID, resource, requester and risk', async ({ page }) => {
-    await page.goto('/requests?pageSize=25');
+    await page.goto('/requests');
     await page.getByRole('checkbox', { name: 'Select all pending requests on this page' }).check();
     const n = await page.getByRole('checkbox', { name: /^Select ar-/, checked: true }).count();
     await expect(page.getByRole('region', { name: 'Bulk actions' }).getByRole('status')).toHaveText(`${n} selected`);
@@ -149,7 +159,10 @@ test.describe('data stays consistent', () => {
     const request = await pendingRequest(api, { flagged: false });
     const drawer = await openInDrawer(page, request.requestId);
     await drawer.getByRole('button', { name: 'Approve' }).click();
-    await page.getByRole('dialog', { name: `Approve ${request.requestId}` }).getByRole('button', { name: 'Approve' }).click();
+    await page
+      .getByRole('dialog', { name: `Approve ${request.requestId}` })
+      .getByRole('button', { name: 'Approve' })
+      .click();
     await expect(drawer.getByText(/Approved by E2E Reviewer/).first()).toBeVisible();
     await page.keyboard.press('Escape');
     const row = page.getByRole('row').filter({ has: page.getByRole('link', { name: request.requestId, exact: true }) });
