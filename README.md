@@ -92,17 +92,17 @@ Each open point, what I chose, and why.
 
 ## Two administrators on the same queue
 
-Today:
+**Today**
 
-- Every decision sends the version the reviewer saw. If someone else decided first, the API returns `409`; the UI reloads the record, says who decided it and when, and never shows the reviewer's decision as made.
-- Two decisions on the same version produce exactly one `200` (there's a test for this).
-- Data is treated as stale immediately and refetched when the window regains focus, and after every decision.
-- In bulk, items someone else already decided come back as per-item failures with the reason.
+- **No decision is lost or shown falsely.** Every decision carries the version the reviewer saw. If someone else got there first, the server answers `409` and the UI reloads the record and says who decided it and when; the reviewer's draft is kept.
+- **Bulk reports per item.** Requests someone else already decided come back as "Already decided"; the rest go through.
+- **The queue catches up** when the window regains focus and after every decision.
+- **Nothing changes under an open dialog or drawer.** The refresh waits until it closes, and a bulk dialog keeps the rows it was opened with.
 
-What I would change:
+**What I would change**
 
-- **Push updates** (server-sent events) so the queue refreshes when a request changes, instead of on focus.
-- **Soft claims**: "Priya is reviewing this" on a row, so two people don't spend time on the same request. Advisory only; the version check stays the real guard.
+- **Live updates** (server push), so the queue changes as soon as a request is decided elsewhere, instead of on focus.
+- **"Being reviewed by …"** on a row, so two people don't work the same request. Advisory only; the version check stays the real guard.
 
 ## Mock API
 
