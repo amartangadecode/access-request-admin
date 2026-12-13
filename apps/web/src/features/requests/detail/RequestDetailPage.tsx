@@ -1,8 +1,6 @@
 import { Link, useLocation, useParams } from 'react-router';
 import { queueHref } from '../shared/queueLocation';
-import { useRequest } from './api';
-import { DecisionControls } from './components/DecisionControls';
-import { RequestContent } from './components/RequestDetail';
+import { RequestReview } from './components/RequestReview';
 import styles from './RequestDetailPage.module.css';
 
 /**
@@ -15,7 +13,6 @@ import styles from './RequestDetailPage.module.css';
 export function RequestDetailPage() {
   const { requestId = '' } = useParams();
   const location = useLocation();
-  const request = useRequest(requestId);
 
   return (
     <div className={styles.page}>
@@ -32,7 +29,9 @@ export function RequestDetailPage() {
         </svg>
         Back to requests
       </Link>
-      <RequestContent request={request} layout="split" placeholderTitle={requestId} actions={<DecisionControls request={request} />} />
+      <RequestReview requestId={requestId}>
+        <RequestReview.Details layout="split" placeholderTitle={requestId} actions={<RequestReview.Actions />} />
+      </RequestReview>
     </div>
   );
 }

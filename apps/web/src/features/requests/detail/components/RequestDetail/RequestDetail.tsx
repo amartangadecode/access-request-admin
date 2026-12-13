@@ -33,7 +33,7 @@ import styles from './RequestDetail.module.css';
  */
 
 type HeadingLevel = 1 | 2 | 3 | 4;
-type Layout = 'stacked' | 'split';
+export type Layout = 'stacked' | 'split';
 
 /** Focuses the page title when it mounts (a stable ref callback runs only on mount). */
 const focusOnMount = (element: HTMLElement | null) => element?.focus();
