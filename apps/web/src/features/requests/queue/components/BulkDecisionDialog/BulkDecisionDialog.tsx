@@ -1,12 +1,10 @@
 import { normalizeJustification } from '../../../shared/rules';
-import { Button } from '@ping/core/primitives/Button';
-import { Dialog } from '@ping/core/primitives/Dialog';
 import { useState } from 'react';
 import { useBulkDecide } from '../../api';
 import { DecisionAlert } from '../../../shared/components/DecisionAlert';
 import { DecisionFormDialog } from '../../../shared/components/DecisionFormDialog';
 import { DECISION_VERB } from '../../../shared/mappers';
-import { BulkSummary } from '../BulkSummary';
+import { BulkResultsDialog } from '../BulkResultsDialog';
 import { bulkJustificationError, bulkNeedsJustification } from '../../utils';
 import type { BulkDecisionDialogProps } from './BulkDecisionDialog.types';
 import styles from './BulkDecisionDialog.module.css';
@@ -44,23 +42,7 @@ export function BulkDecisionDialog({ requests, decision, onClose, onResults }: B
     );
   };
 
-  if (data) {
-    return (
-      <Dialog
-        open
-        onClose={onClose}
-        closeLabel="Close dialog"
-        title={`${DECISION_VERB[decision]}: results`}
-        footer={
-          <Button variant="primary" onClick={onClose}>
-            Close
-          </Button>
-        }
-      >
-        <BulkSummary results={data.results} decision={decision} />
-      </Dialog>
-    );
-  }
+  if (data) return <BulkResultsDialog results={data.results} decision={decision} onClose={onClose} />;
 
   return (
     <DecisionFormDialog

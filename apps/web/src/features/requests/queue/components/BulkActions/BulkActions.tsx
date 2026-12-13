@@ -5,6 +5,10 @@ import { BulkDecisionDialog } from '../BulkDecisionDialog';
 import type { BulkActionsProps } from './BulkActions.types';
 import styles from './BulkActions.module.css';
 
+/**
+ * The floating bar while rows are selected (count, Approve, Deny, Clear). Choosing a
+ * decision opens the bulk dialog with the selected rows; failures stay selected for a retry.
+ */
 export function BulkActions({ bulk }: BulkActionsProps) {
   const [decision, setDecision] = useState<DecisionValue | null>(null);
   const { selectedRows } = bulk;
