@@ -89,8 +89,6 @@ Each open point, what I chose, and why.
 
 - **Date-based pagination.** Page by due date instead of page number: "Next" continues after the last due date shown (with the request ID as tie-break), so pages don't shift when rows are decided, and the reviewer can jump to a date ("due this week", "due before 30 Sep") instead of guessing a page.
 - **Start from a narrow view.** At this scale nobody triages "all pending". Default to what's urgent (overdue and due soon), and make quick views and saved filters the main way in.
-- **Prefetch the next page,** so paging feels instant.
-- **"Select all matching" as a tracked job:** a bulk action over thousands of requests needs its own progress and results view, not a selection of row checkboxes.
 
 ## Two administrators on the same queue
 
