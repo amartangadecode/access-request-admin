@@ -56,6 +56,36 @@ test.describe('single decision', () => {
     expect(posts).toHaveLength(0);
   });
 
+  test('while the decision is being sent: a loading button, and the dialog cannot be closed', async ({ page, api }) => {
+    const request = await pendingRequest(api, { flagged: false });
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(`**/requests/${request.requestId}/decision`, async (route) => {
+      await held;
+      await route.continue();
+    });
+    const drawer = await openInDrawer(page, request.requestId);
+    await drawer.getByRole('button', { name: 'Approve' }).click();
+    const dialog = page.getByRole('dialog', { name: `Approve ${request.requestId}` });
+    await dialog.getByRole('button', { name: 'Approve' }).click();
+
+    const submit = dialog.getByRole('button', { name: 'Approve' });
+    await expect(submit).toHaveAttribute('aria-busy', 'true');
+    await expect(submit).toBeDisabled();
+    await page.screenshot({ path: '/private/tmp/claude-501/-Users-amartangade-Documents-Ping/6fe65459-c1a0-4aea-abb2-328700cb7077/scratchpad/loading.png' });
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Close dialog' })).toBeDisabled();
+    await page.keyboard.press('Escape');
+    await page.mouse.click(5, 5); // the backdrop
+    await expect(dialog).toBeVisible();
+
+    release();
+    await expect(dialog).toBeHidden();
+    await expect(drawer.getByText(/Approved by E2E Reviewer/).first()).toBeVisible();
+  });
+
   test('Esc closes the decision dialog and focus returns to the button that opened it', async ({ page, api }) => {
     const request = await pendingRequest(api, { flagged: false });
     const drawer = await openInDrawer(page, request.requestId);

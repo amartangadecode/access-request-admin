@@ -14,6 +14,8 @@ type Story = StoryObj<typeof meta>;
 export const Primary: Story = { args: { variant: 'primary' } };
 export const Secondary: Story = { args: { variant: 'secondary', children: 'Cancel' } };
 export const Disabled: Story = { args: { variant: 'primary', disabled: true } };
+/** Submitting: a spinner over the label; the width stays the same. */
+export const Loading: Story = { args: { variant: 'primary', loading: true } };
 export const Pair: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 'var(--space-2)' }}>

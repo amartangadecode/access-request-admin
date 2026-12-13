@@ -44,7 +44,7 @@ export function DecisionFormDialog(props: DecisionFormDialogProps) {
             <Button onClick={onClose} disabled={submitting}>
               Cancel
             </Button>
-            <Button variant="primary" type="submit" form={formId} disabled={submitting} aria-busy={submitting}>
+            <Button variant="primary" type="submit" form={formId} loading={submitting}>
               {failure ? 'Try again' : props.submitLabel}
             </Button>
           </>

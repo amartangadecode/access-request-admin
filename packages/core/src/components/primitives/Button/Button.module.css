@@ -36,9 +36,51 @@
       }
     }
 
-    &:disabled {
+    &:disabled:not([data-loading]) {
       cursor: not-allowed;
       opacity: 0.5;
+    }
+
+    /* Loading: the label stays (transparent) so the width doesn't change; a spinner sits over it. */
+    &[data-loading] {
+      position: relative;
+      cursor: progress;
+
+      & > .label {
+        opacity: 0;
+      }
+
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: 1em;
+        height: 1em;
+        margin: auto;
+        border: 2px solid currentColor;
+        border-right-color: transparent;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+      }
+    }
+  }
+
+  .label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  /* Still shows activity, but slow and calm. */
+  @media (prefers-reduced-motion: reduce) {
+    .button[data-loading]::after {
+      animation-duration: 2.4s;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
     }
   }
 }

@@ -63,6 +63,21 @@ describe('Button', () => {
     expect(screen.getByTestId('btn')).toHaveAttribute('aria-describedby', 'hint');
   });
 
+  it('loading: disabled and busy, keeping its accessible name', async () => {
+    const onClick = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <Button variant="primary" loading onClick={onClick}>
+        Approve 3
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Approve 3' });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute('aria-busy', 'true');
+    await user.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it('has no axe violations', async () => {
     const { container } = render(<Button variant="primary">Go</Button>);
     await expectNoA11yViolations(container);
