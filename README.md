@@ -104,37 +104,9 @@ Each open point, what I chose, and why.
 - **Live updates** (server push), so the queue changes as soon as a request is decided elsewhere, instead of on focus.
 - **"Being reviewed by …"** on a row, so two people don't work the same request. Advisory only; the version check stays the real guard.
 
-## Mock API
-
-Scaffolding that implements the contract and stops: Express, in memory, dataset loaded at startup from `DATA_PATH`, state reset on restart. Tests cover filtering, search, sorting, pagination, every `409` and `422` case, the check order, bulk partial success and concurrent decisions.
-
-Additions beyond the contract, each small:
-
-- `404 NOT_FOUND` for an unknown id.
-- `X-Actor` header sets `decidedBy` (there is no login).
-- `API_LATENCY_MS` for demos.
-
-## Tests
-
-**537 unit tests** (Vitest, Testing Library, axe):
-
-- API: filtering, sorting, pagination, every `409` / `422`, the check order, bulk, concurrent decisions, the real dataset
-- Decision form validation and state: single and bulk, `409` stale vs already decided, `422`, network failure, draft kept
-- Queue behaviour: URL state, page reset rules, cancellation, selection clearing
-- API client: middleware, error mapping, aborts
-- Core components: keyboard behaviour, focus management, accessibility checks
-- Contract: generated types are up to date
-
-**38 end-to-end tests** (Playwright, real Chrome against the real API and the production build). Any console error fails a test. They cover the queue (filters, sort, pagination, quick views, empty and error states, Back/Forward), the drawer and full page (focus return, deep links, every dataset record rendering), single decisions (inline validation with no request sent, two administrators, `409` stale, `422`, network failure) and bulk (partial success, network failure, selection rules).
-
-```bash
-npm run test:e2e
-```
-
 ## With one more day
 
-- Facet counts in the list response, and quick views with live counts from the same snapshot as the page.
-- Keyboard triage: `j` / `k` to move through the queue, `a` / `d` to open the decision dialog.
-- After a decision in the drawer, offer to move to the next pending request.
-- Push updates for the second-administrator case.
-- Token refresh in the client: on a `401`, refresh once and retry the queued requests.
+- **Keyboard triage:** `j` / `k` to move through the queue, `Enter` to open, `a` / `d` to approve or deny, so a reviewer never leaves the keyboard.
+- **Next request after a decision:** once a decision is saved in the drawer, offer the next pending request in the same view.
+- **Counts on quick views,** once the API can return them in the same response as the page (so they never disagree with the list).
+- **Session handling in the API client:** on a `401`, refresh the session once and retry the waiting requests; the middleware already has the hook for it.
