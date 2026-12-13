@@ -3,8 +3,8 @@ import { Link, useLocation, useParams } from 'react-router';
 import { routerLink } from '../../../app/routerLink';
 import { cameFromQueue, queueHref } from '../shared/queueLocation';
 import { useRequest } from './api';
-import { DecisionControls } from './decide/action/DecisionControls';
-import { RequestContent } from './RequestDetail';
+import { DecisionControls } from './components/DecisionControls';
+import { RequestContent } from './components/RequestDetail';
 import styles from './RequestDetailPage.module.css';
 
 /**
