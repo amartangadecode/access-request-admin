@@ -42,6 +42,27 @@ function Harness({
   );
 }
 
+/** Opened without an opener (e.g. from the URL), with a row link to land on afterwards. */
+function OpenedFromUrl() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <a href="#row">Row link</a>
+      {open && (
+        <Drawer
+          open
+          onClose={() => setOpen(false)}
+          title="Details"
+          closeLabel="Close drawer"
+          finalFocus={() => document.querySelector<HTMLElement>('a[href="#row"]')}
+        >
+          <p>Body</p>
+        </Drawer>
+      )}
+    </>
+  );
+}
+
 const cancel = (el: HTMLElement) => fireEvent(el, new Event('cancel', { cancelable: true }));
 
 describe('Drawer', () => {
@@ -64,6 +85,12 @@ describe('Drawer', () => {
     cancel(screen.getByRole('dialog', { name: 'Details' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
+  });
+
+  it('finalFocus decides where focus goes on close, e.g. when it opened without an opener', () => {
+    render(<OpenedFromUrl />);
+    cancel(screen.getByRole('dialog', { name: 'Details' }));
+    expect(screen.getByRole('link', { name: 'Row link' })).toHaveFocus();
   });
 
   it('the close button and a backdrop click close it', async () => {

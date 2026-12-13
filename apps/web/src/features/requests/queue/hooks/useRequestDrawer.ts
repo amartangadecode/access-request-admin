@@ -6,8 +6,8 @@ const SELECTED = 'selected';
 
 /**
  * The request open in the drawer, kept in the URL (?selected=id) so a refresh
- * or a shared link reopens it. Closing returns focus to the request's link in
- * the queue, where the reviewer came from.
+ * or a shared link reopens it. (Focus returns to the request's row on close:
+ * see RequestDrawer's finalFocus.)
  */
 export function useRequestDrawer() {
   const [params, setSearchParams] = useSearchParams();
@@ -15,13 +15,7 @@ export function useRequestDrawer() {
 
   const open = useCallback((requestId: string) => setSearchParams((prev) => setParams(prev, { [SELECTED]: requestId })), [setSearchParams]);
 
-  const close = useCallback(() => {
-    setSearchParams((prev) => setParams(prev, { [SELECTED]: undefined }));
-    if (selected) {
-      // After the drawer unmounts, so its own focus handling has finished.
-      requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-request-link="${CSS.escape(selected)}"]`)?.focus());
-    }
-  }, [setSearchParams, selected]);
+  const close = useCallback(() => setSearchParams((prev) => setParams(prev, { [SELECTED]: undefined })), [setSearchParams]);
 
   return { selected, open, close };
 }

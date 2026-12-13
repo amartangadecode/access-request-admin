@@ -1,17 +1,13 @@
-import { setParams } from '@ping/core/url';
-
 /**
- * Carrying the queue's view (filters, sort, page) to the full-page detail in
- * router state, so "Back to requests" returns to exactly that view. A page
+ * Carrying the queue's view (filters, sort, page and the open request) to the
+ * full-page detail in router state, so "Back to requests" returns exactly
+ * where the reviewer was, drawer included, like the browser's Back. A page
  * opened directly (new tab, bookmark, email link) has no state and returns to
  * the default queue.
  */
 export interface QueueLocationState {
   queueSearch?: string;
 }
-
-/** The queue's query string without the drawer selection. */
-export const queueSearchOf = (search: string): string => setParams(new URLSearchParams(search), { selected: undefined }).toString();
 
 /** URL of the queue view to return to: the one carried in router state, else the default. */
 export function queueHref(state: unknown): string {

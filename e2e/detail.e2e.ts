@@ -26,15 +26,18 @@ test.describe('request detail', () => {
     await expect(page.getByRole('dialog', { name: `Requests / ${request.requestId}` })).toBeVisible();
   });
 
-  test('drawer → full page → "Back to requests" returns to the same filtered view', async ({ page, api }) => {
+  test('drawer → full page → "Back to requests" reopens the drawer on the same filtered view', async ({ page, api }) => {
     const request = await pendingRequest(api, { flagged: false });
     const drawer = await openInDrawer(page, request.requestId);
     await drawer.getByRole('link', { name: 'Open full page' }).click();
     await expect(page).toHaveURL(new RegExp(`/requests/${request.requestId}$`));
     await expect(page.getByRole('heading', { level: 1, name: request.resource.name })).toBeFocused();
     await page.getByRole('link', { name: 'Back to requests' }).click();
-    await expect(page).toHaveURL(new RegExp(`search=${request.requestId}`));
-    await expect(page.getByRole('link', { name: request.requestId, exact: true })).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`search=${request.requestId}.*selected=${request.requestId}`));
+    await expect(page.getByRole('dialog', { name: `Requests / ${request.requestId}` })).toBeVisible();
+    // Closing it still returns focus to the row.
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('link', { name: request.requestId, exact: true })).toBeFocused();
   });
 
   test('opened directly, "Back to requests" goes to the default queue', async ({ page, api }) => {

@@ -1,6 +1,6 @@
 import { Drawer } from '@ping/core/primitives/Drawer';
 import { Link, useLocation } from 'react-router';
-import { queueSearchOf, type QueueLocationState } from '../../../shared/queueLocation';
+import type { QueueLocationState } from '../../../shared/queueLocation';
 import styles from './RequestDrawer.module.css';
 import { DecisionControls, RequestContent, useRequest } from '../../../detail';
 
@@ -17,12 +17,15 @@ interface RequestDrawerProps {
 export function RequestDrawer({ requestId, onClose }: RequestDrawerProps) {
   const { search } = useLocation();
   const request = useRequest(requestId);
-  const state: QueueLocationState = { queueSearch: queueSearchOf(search) };
+  // The whole queue URL, open request included, so Back reopens this drawer.
+  const state: QueueLocationState = { queueSearch: new URLSearchParams(search).toString() };
 
   return (
     <Drawer
       open
       onClose={onClose}
+      // Back to the request's row, also when the drawer was opened from a link or the URL.
+      finalFocus={() => document.querySelector<HTMLElement>(`[data-request-link="${CSS.escape(requestId)}"]`)}
       closeLabel="Close details"
       title={
         <>

@@ -15,4 +15,10 @@ export interface DrawerProps {
   closeLabel: string;
   /** false while something must not be interrupted. Default true. */
   dismissible?: boolean;
+  /**
+   * Where focus goes when the drawer closes. Default: the element focused
+   * before it opened. Needed when it opened without one (e.g. from a link
+   * or the URL), so keyboard users land back where they belong.
+   */
+  finalFocus?: () => HTMLElement | null;
 }

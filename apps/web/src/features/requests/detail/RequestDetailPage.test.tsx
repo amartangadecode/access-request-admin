@@ -58,7 +58,7 @@ describe('RequestDetailPage (full page)', () => {
     expect(screen.queryByRole('button', { name: 'Approve' })).not.toBeInTheDocument();
   });
 
-  it('round trip: drawer → full page → Back to requests lands on the same filtered queue', async () => {
+  it('round trip: drawer → full page → Back to requests reopens the drawer on the same filtered queue', async () => {
     const client = fakeClient({
       listRequests: vi.fn(async () => ({ items: [pending], page: 1, pageSize: 10, total: 1 })),
       getRequest: vi.fn(async () => pending),
@@ -73,7 +73,9 @@ describe('RequestDetailPage (full page)', () => {
 
     await user.click(screen.getByRole('link', { name: 'Back to requests' }));
     expect(router.state.location.pathname).toBe('/requests');
-    expect(router.state.location.search).toBe('?type=GRANT&sortBy=priority');
+    expect(router.state.location.search).toBe('?type=GRANT&sortBy=priority&selected=ar-9');
     expect(await screen.findByRole('combobox', { name: 'Type' })).toHaveValue('GRANT');
+    // Back to where the reviewer was: the drawer is open again on the same request.
+    expect(await screen.findByRole('dialog', { name: 'Requests / ar-9' })).toBeInTheDocument();
   });
 });

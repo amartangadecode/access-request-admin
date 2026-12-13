@@ -1,16 +1,31 @@
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, type MouseEvent, type ReactNode, type SyntheticEvent } from 'react';
 import styles from './Drawer.module.css';
 import type { DrawerProps } from './Drawer.types';
 
 /**
  * Modal side sheet on the native <dialog>: full height on the right, with a
  * focus trap, inert background and Esc handling from the platform. Focus
- * goes to the title on open and back to the opener on close.
+ * goes to the title on open and, on close, to `finalFocus` or back to the opener.
  */
-export function Drawer({ open, onClose, title, children, headerActions, footer, closeLabel, dismissible = true }: DrawerProps): ReactNode {
+export function Drawer({
+  open,
+  onClose,
+  title,
+  children,
+  headerActions,
+  footer,
+  closeLabel,
+  dismissible = true,
+  finalFocus,
+}: DrawerProps): ReactNode {
   const ref = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const returnFocusTo = useRef<HTMLElement | null>(null);
+  // The latest finalFocus, readable from the unmount cleanup.
+  const finalFocusRef = useRef(finalFocus);
+  finalFocusRef.current = finalFocus;
+  // Reads refs only, so one stable function for the whole lifetime.
+  const restoreFocus = useCallback(() => (finalFocusRef.current?.() ?? returnFocusTo.current)?.focus(), []);
   const titleId = useId();
 
   useEffect(() => {
@@ -23,11 +38,11 @@ export function Drawer({ open, onClose, title, children, headerActions, footer, 
       titleRef.current?.focus();
     } else if (!open && drawer.open) {
       drawer.close();
-      returnFocusTo.current?.focus();
+      restoreFocus();
     }
-  }, [open]);
+  }, [open, restoreFocus]);
 
-  useEffect(() => () => returnFocusTo.current?.focus(), []);
+  useEffect(() => () => restoreFocus(), [restoreFocus]);
 
   const requestClose = () => {
     if (dismissible) onClose();
