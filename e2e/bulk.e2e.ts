@@ -62,6 +62,32 @@ test.describe('bulk decisions', () => {
     await expect(page.getByRole('link', { name: firstId, exact: true })).toHaveCount(0);
   });
 
+  test('another window decides the same rows: the open dialog keeps them, and results say who was first', async ({ page, api }) => {
+    await page.goto('/requests');
+    const rows = page.getByRole('row');
+    await rows.nth(1).getByRole('checkbox').check();
+    const id = (await rows.nth(1).getByRole('link').textContent())!.trim();
+    await bar(page).getByRole('button', { name: 'Approve' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Approve 1 request' });
+
+    // Meanwhile, another administrator approves it; this window then regains focus.
+    const { items } = await listRequests(api, `search=${id}`);
+    await api.post(`/requests/${id}/decision`, {
+      data: { decision: 'APPROVE', justification: 'Other window', version: items[0]!.version },
+    });
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+
+    // Nothing changed under the open dialog.
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole('listitem').filter({ hasText: id })).toBeVisible();
+    await dialog.getByRole('textbox').fill('Quarterly cleanup');
+    await dialog.getByRole('button', { name: 'Approve 1' }).click();
+    const results = page.getByRole('dialog', { name: 'Approve: results' });
+    await expect(results.getByRole('status')).toHaveText('0 of 1 approved.');
+    await expect(results.getByText(/Already decided/)).toBeVisible();
+  });
+
   test.describe('when the network fails', () => {
     test.use({ allowHttpErrors: true });
 
