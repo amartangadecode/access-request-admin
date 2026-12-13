@@ -20,7 +20,7 @@ const QUEUE_PAGE_SIZE = 25;
 /** The "all pending" view, used as the default and by the header. */
 export const PENDING_FILTERS: QueueFilters = { status: REQUEST_STATUS.PENDING };
 
-/** Triage defaults: pending requests, most urgent first, a screenful at a time. */
+/** Triage defaults: pending requests, most urgent first, 25 per page. */
 export const DEFAULT_QUEUE_QUERY: QueueQuery = {
   filters: PENDING_FILTERS,
   sort: { columnId: SORT_KEY.dueDate, direction: SORT_DIRECTION.asc },
