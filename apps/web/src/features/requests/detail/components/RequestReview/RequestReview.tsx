@@ -2,10 +2,10 @@ import type { DecisionValue } from '@ping/api-client/access-requests';
 import { useMemo, useState } from 'react';
 import { statusLabel } from '../../../shared/mappers';
 import { useRequest } from '../../api';
-import { DecisionDialog } from './DecisionDialog';
+import { DecisionDialog } from '../DecisionDialog';
 import { RequestContent } from '../RequestDetail';
 import type { DetailsProps, RequestReviewProps } from './RequestReview.types';
-import { RequestActions } from './RequestActions';
+import { RequestActions } from '../RequestActions';
 import { RequestReviewContext, useRequestReview } from './RequestReviewContext';
 
 /**

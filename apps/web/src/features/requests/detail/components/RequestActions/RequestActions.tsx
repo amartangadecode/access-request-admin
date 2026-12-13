@@ -5,7 +5,7 @@ import { VisuallyHidden } from '@ping/core/primitives/VisuallyHidden';
 import { statusLabel } from '../../../shared/mappers';
 import { isDecidable } from '../../../shared/rules';
 import styles from './RequestActions.module.css';
-import { useRequestReview } from './RequestReviewContext';
+import { useRequestReview } from '../RequestReview/RequestReviewContext';
 
 /** Approve / Deny for a pending request, or the outcome once it is decided. */
 export function RequestActions() {
