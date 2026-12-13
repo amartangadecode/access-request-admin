@@ -4,43 +4,50 @@ A triage dashboard for access request administrators: a server-paginated queue w
 
 ## Run it
 
-Requires Node 22 or later.
+> Requires **Node 22+**.
 
 ```bash
 ./run.sh
 ```
 
-Installs dependencies on first run, starts the API and the dashboard, and prints both URLs:
+Installs dependencies (first run only), starts both apps and prints their URLs. `Ctrl+C` stops both.
 
-- Dashboard: http://localhost:5173/requests
-- API: http://localhost:4000/requests
+| App           | URL                              |
+| ------------- | -------------------------------- |
+| **Dashboard** | http://localhost:5173/requests   |
+| **Mock API**  | http://localhost:4000/requests   |
 
-Options (environment variables, all optional):
+**Worth trying**
 
-| Variable                | Default                      | Purpose                                                              |
-| ----------------------- | ---------------------------- | -------------------------------------------------------------------- |
-| `DATA_PATH`             | `./data/requests.json`       | Dataset the API loads at startup                                     |
-| `API_PORT` / `WEB_PORT` | `4000` / `5173`              | Ports                                                                |
-| `API_LATENCY_MS`        | `800`                        | Artificial API delay so loading states are visible; `0` turns it off |
-| `VITE_USER_NAME`        | `Jordan Lee`                 | The administrator recorded as the decider                            |
-| `API_PROXY_TARGET`      | `http://localhost:$API_PORT` | Where the dashboard's `/api` calls are forwarded                     |
+- **Two administrators:** open the dashboard in two windows and decide the same request in both. The second gets a clear conflict, never a false success.
+- **Another dataset:** `DATA_PATH=/path/to/requests.json ./run.sh`
+- **No artificial delay:** `API_LATENCY_MS=0 ./run.sh` (it's 800 ms by default, so loading states are visible).
 
-To try a different dataset: `DATA_PATH=/path/to/requests.json ./run.sh`.
+> The provided dataset's due dates are in September 2026, so today every pending request shows as **Overdue**.
 
-To see the concurrency handling, open the dashboard in two tabs and decide the same request in both.
+<details>
+<summary><b>Options</b> (environment variables, all optional)</summary>
 
-The provided dataset's due dates are in September 2026, so against today's date every pending request shows as overdue.
+| Variable                | Default                       | What it does                                     |
+| ----------------------- | ----------------------------- | ------------------------------------------------ |
+| `DATA_PATH`             | `./data/requests.json`        | Dataset the API loads at startup                 |
+| `API_LATENCY_MS`        | `800`                         | Artificial API delay; `0` turns it off           |
+| `API_PORT` / `WEB_PORT` | `4000` / `5173`               | Ports                                            |
+| `VITE_USER_NAME`        | `Jordan Lee`                  | Administrator recorded as the decider            |
+| `API_PROXY_TARGET`      | `http://localhost:$API_PORT`  | Where the dashboard's `/api` calls are forwarded |
 
-### Other commands
+</details>
 
-```bash
-npm test               # all unit tests (Vitest)
-npm run test:e2e       # end-to-end tests (Playwright)
-npm run typecheck      # TypeScript across every workspace
-npm run check          # lint + formatting (Biome)
-npm run generate       # regenerate API types from the OpenAPI spec
-npm run storybook -w @ping/core   # component library
-```
+**Other commands**
+
+| Command                          | What it does                               |
+| -------------------------------- | ------------------------------------------ |
+| `npm test`                       | Unit tests (Vitest)                        |
+| `npm run test:e2e`               | End-to-end tests (Playwright; uses your installed Chrome) |
+| `npm run typecheck`              | TypeScript across every workspace          |
+| `npm run check`                  | Lint + formatting (Biome)                  |
+| `npm run generate`               | Regenerate API types from the OpenAPI spec |
+| `npm run storybook -w @ping/core`| Component library                          |
 
 ## Repository layout
 
