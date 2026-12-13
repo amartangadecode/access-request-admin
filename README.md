@@ -46,19 +46,19 @@ packages/
   - URL — filters, search, sort, page, open request: bookmarkable, survives reload and Back/Forward.
   - TanStack Query — server data; one invalidation after any decision refreshes the queue and the open request.
   - Component — draft justification, validation, selection.
+- **Design**:
+  - A `409` reloads the record and says who decided it; the draft is kept and nothing false is shown.
+  - Server-side pagination; any filter or sort change goes back to page 1.
+  - Search plus status, type and risk filters, all server-side. The table and its filters are configuration (columns, filter fields), and the URL format follows from the filter config, so another list page reuses the same `QueryTable` with its own config.
+  - Drawer to review and decide without leaving the queue; a full page at `/requests/:id` for direct links.
+  - Keyboard operable, focus managed in dialogs, axe-checked components.
+  - Selection clears when the view changes, so bulk never touches rows you can't see.
+  - Quick views (all pending, then by risk) for one-click triage.
 - **Request review** (drawer and full page):
   - **Compound component**: `RequestReview` loads the request and owns the decision flow; `RequestReview.Details` and `RequestReview.Actions` read it from context and go wherever a screen needs them (drawer body and footer, page header).
   - **Logic apart from look**: `DecisionDialog` and `BulkDecisionDialog` hold the rules, the call and the error handling; both render one shared `DecisionFormDialog`.
   - **State from the mutation**: submitting, saved and "not saved" come from TanStack's mutation; only the draft, its validation and a `409` conflict are local.
   - **One rules seam**: inline validation comes from `shared/rules.ts`, mirroring the server's rules.
-- **Design**:
-  - A `409` reloads the record and says who decided it; the draft is kept and nothing false is shown.
-  - Server-side pagination; any filter or sort change goes back to page 1.
-  - Search plus status, type and risk filters, all server-side.
-  - Drawer to review and decide without leaving the queue; a full page at `/requests/:id` for direct links.
-  - Keyboard operable, focus managed in dialogs, axe-checked components.
-  - Selection clears when the view changes, so bulk never touches rows you can't see.
-  - Quick views (all pending, then by risk) for one-click triage.
 - **Structure**: lazy-loaded routes (queue, detail, profile), each laid out like a core component: `Page.tsx`, `.types.ts`, `.module.css`, `.test.tsx`, one `api.ts` and `utils.ts`, then `hooks/`, `config/`, `components/` (one component per folder).
 
 ## Interpretations
