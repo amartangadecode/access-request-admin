@@ -37,6 +37,6 @@ describe('useDecideRequest', () => {
       act(() => result.current.mutateAsync({ requestId: 'ar-1', body: { decision: 'DENY', justification: 'x', version: 1 } })),
     ).rejects.toMatchObject({ code: 'STALE_VERSION' });
     expect(queryClient.getQueryData(requestKeys.detail('ar-1'))).toBeUndefined();
-    expect(invalidate).not.toHaveBeenCalled();
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: requestKeys.all });
   });
 });

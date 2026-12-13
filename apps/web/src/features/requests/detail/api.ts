@@ -42,7 +42,7 @@ export function useDecideRequest() {
     mutationFn: ({ requestId, body }: { requestId: string; body: DecisionBody }) => accessRequests.decide(requestId, body),
     onSuccess: (updated: AccessRequest) => {
       queryClient.setQueryData(requestKeys.detail(updated.requestId), updated);
-      return queryClient.invalidateQueries({ queryKey: requestKeys.all });
     },
+    onSettled: () => queryClient.invalidateQueries({ queryKey: requestKeys.all })
   });
 }
