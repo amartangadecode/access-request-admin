@@ -1,6 +1,7 @@
 import { Avatar } from '@ping/core/primitives/Avatar';
 import { Menu } from '@ping/core/primitives/Menu';
 import { SideNav } from '@ping/core/primitives/SideNav';
+import { VisuallyHidden } from '@ping/core/primitives/VisuallyHidden';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { currentUser } from '../currentUser';
 import { BrandMark, RequestsIcon } from '../icons';
@@ -28,7 +29,7 @@ function AccountMenu() {
       trigger={
         <>
           <Avatar name={currentUser.name} />
-          <span className={styles.srOnly}>{currentUser.name}</span>
+          <VisuallyHidden>{currentUser.name}</VisuallyHidden>
         </>
       }
       items={[
@@ -52,7 +53,7 @@ export function AppSideNav() {
       header={
         <Link to="/requests" className={styles.brandLink}>
           <Brand />
-          <span className={styles.srOnly}>{APP_NAME}</span>
+          <VisuallyHidden>{APP_NAME}</VisuallyHidden>
         </Link>
       }
       items={[{ label: 'Requests', href: '/requests', icon: <RequestsIcon />, current: pathname.startsWith('/requests') }]}

@@ -1,10 +1,9 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { fakeClient, makeRequest, renderWithServices } from '../../../../test/fixtures';
 import { routes } from '../../../app/routes';
-import { rememberQueueSearch } from '../shared/queueLocation';
 
 function renderApp(entry: string | { pathname: string; search?: string; state?: unknown }, client = fakeClient()) {
   const router = createMemoryRouter(routes, { initialEntries: [entry] });
@@ -18,8 +17,6 @@ const crumbLink = async () => within(await screen.findByRole('navigation', { nam
 const pending = makeRequest({ requestId: 'ar-9', requesterJustification: 'Cover for close.' });
 
 describe('RequestDetailPage (full page)', () => {
-  afterEach(() => sessionStorage.clear());
-
   it('shows a breadcrumb, the request as the page heading (focused) and its detail', async () => {
     renderApp({ pathname: '/requests/ar-9' }, fakeClient({ getRequest: vi.fn(async () => pending) }));
     const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' });
@@ -51,12 +48,6 @@ describe('RequestDetailPage (full page)', () => {
     expect(screen.queryByRole('link', { name: 'Back to requests' })).not.toBeInTheDocument();
   });
 
-  it('without router state (new tab), it falls back to the last queue view of this tab', async () => {
-    rememberQueueSearch('type=REVOKE');
-    renderApp({ pathname: '/requests/ar-9' }, fakeClient({ getRequest: vi.fn(async () => pending) }));
-    expect(await crumbLink()).toHaveAttribute('href', '/requests?type=REVOKE');
-  });
-
   it('shows the id as the title while loading, and an error with retry if loading fails', async () => {
     const getRequest = vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValueOnce(pending);
     const user = userEvent.setup();
@@ -66,7 +57,7 @@ describe('RequestDetailPage (full page)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Payment Initiation' })).toBeInTheDocument();
   });
 
-  it('with nothing remembered, it returns to the default queue', async () => {
+  it('opened directly (new tab, bookmark), the breadcrumb returns to the default queue', async () => {
     renderApp({ pathname: '/requests/ar-9' }, fakeClient({ getRequest: vi.fn(async () => pending) }));
     expect(await crumbLink()).toHaveAttribute('href', '/requests');
   });

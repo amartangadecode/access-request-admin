@@ -1,9 +1,8 @@
 import { QUERY_CHANGE, readQueryState, toQueryParams, type QueryTableChange } from '@ping/core/composite/QueryTable';
-import { useCallback, useEffect, useMemo } from 'react';
-import { useLocation, useSearchParams } from 'react-router';
+import { useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router';
 import { setParams } from '@ping/core/url';
 import { useSelection } from './useSelection';
-import { queueSearchOf, rememberQueueSearch } from '../../shared/queueLocation';
 import { useRequestsList } from '../api';
 import { applyChange, queryKey } from '../utils';
 import { QUEUE_QUERY_CONFIG } from '../config/queueConfig';
@@ -36,10 +35,6 @@ export function useQueue() {
 
   const data = useRequestsList(query);
   const selection = useSelection(data.data, queryKey(query));
-
-  // Remember this view so a full-page detail opened without router state can return to it.
-  const { search: location } = useLocation();
-  useEffect(() => rememberQueueSearch(queueSearchOf(location)), [location]);
 
   return {
     header: {

@@ -1,4 +1,5 @@
 import { Button } from '@ping/core/primitives/Button';
+import { VisuallyHidden } from '@ping/core/primitives/VisuallyHidden';
 import { isDecidable } from '@ping/access-requests-policy';
 import { DECISION, type DecisionValue } from '@ping/api-client/access-requests';
 import { useState } from 'react';
@@ -40,9 +41,7 @@ export function DecisionControls({ request }: DecisionControlsProps) {
       )}
 
       {/* Confirms a decision to screen readers once the server has accepted it. */}
-      <p role="status" className={styles.srOnly}>
-        {announcement}
-      </p>
+      <VisuallyHidden role="status">{announcement}</VisuallyHidden>
 
       {decision && (
         <DecisionDialog

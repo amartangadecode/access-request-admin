@@ -85,7 +85,7 @@ export const bulkNeedsJustification = (decision: DecisionValue, requests: Pick<A
   requests.some((r) => requiresJustification(decision, r));
 
 /** Why an item failed, in words a reviewer can act on. */
-export const FAILURE_REASON: Record<BulkFailureReason, string> = {
+const FAILURE_REASON: Record<BulkFailureReason, string> = {
   ALREADY_DECIDED: 'Already decided, probably by another administrator',
   STALE_VERSION: 'Changed since you loaded it; review it and try again',
   JUSTIFICATION_REQUIRED: 'Needs a justification',
