@@ -37,12 +37,12 @@ test.describe('request detail', () => {
     await expect(page.getByRole('link', { name: request.requestId, exact: true })).toBeVisible();
   });
 
-  test('opened directly, the full page shows a breadcrumb back to the queue', async ({ page, api }) => {
+  test('opened directly, "Back to requests" goes to the default queue', async ({ page, api }) => {
     const request = await pendingRequest(api, { flagged: false });
     await page.goto(`/requests/${request.requestId}`);
-    const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect(breadcrumb.getByRole('link', { name: 'Requests' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Back to requests' })).toHaveCount(0);
+    await page.getByRole('link', { name: 'Back to requests' }).click();
+    await expect(page).toHaveURL(/\/requests$/);
+    await expect(page.getByRole('button', { name: 'All pending' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('an SoD-flagged request explains the conflict', async ({ page, api }) => {

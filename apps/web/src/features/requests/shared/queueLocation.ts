@@ -18,6 +18,3 @@ export function queueHref(state: unknown): string {
   const search = (state as QueueLocationState | null)?.queueSearch ?? '';
   return search ? `/requests?${search}` : '/requests';
 }
-
-/** True when the page was opened from the queue in this app (not a direct visit). */
-export const cameFromQueue = (state: unknown): boolean => typeof (state as QueueLocationState | null)?.queueSearch === 'string';
