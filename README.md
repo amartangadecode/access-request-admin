@@ -32,33 +32,34 @@ packages/
 
 ### Foundation
 
-- **Stack**: React 19 and TypeScript (strict); Vite for instant dev reloads and per-route production chunks; React Router; TanStack Query; Vitest and Playwright; Biome for linting and formatting.
-- **Monorepo**: web app, API client and UI library, each with its own tests.
 - **Contract first**: the client generates its types from the service's OpenAPI spec; every status, sort key and error code in the UI comes from them.
 - **API client**: created once with middleware (identity header, `401` handling), calling same-origin `/api`. Scales by service: a new microservice is one new folder — types generated from its spec plus a small typed client.
 - **UI library (Storybook)**: presentational primitives and composites, no business rules, all data via props; reusable across apps. Patterns: controlled components, slots for layout, render props for links (no router dependency), config for fixed structures (columns, filters, nav).
-- **Styling**: design tokens (CSS variables, light/dark) and CSS Modules — scoped, no runtime cost.
+- **Monorepo**: web app, API client and UI library, each with its own tests.
 - **Quality gates**: strict TypeScript, Biome lint and formatting, and unit tests (Testing Library, axe on every core component); a test enforces that core primitives import no other component.
+- **Styling**: design tokens (CSS variables, light/dark) and CSS Modules — scoped, no runtime cost.
+- **Stack**: React 19 and TypeScript (strict); Vite for instant dev reloads and per-route production chunks; React Router; TanStack Query; Vitest and Playwright; Biome for linting and formatting.
 
 ### Application
 
-- **Structure**: lazy-loaded routes (queue, detail, profile), each laid out like a core component: `Page.tsx`, `.types.ts`, `.module.css`, `.test.tsx`, one `api.ts` and `utils.ts`, then `hooks/`, `config/`, `components/` (one component per folder).
+- **State**:
+  - URL — filters, search, sort, page, open request: bookmarkable, survives reload and Back/Forward.
+  - TanStack Query — server data; one invalidation after any decision refreshes the queue and the open request.
+  - Component — draft justification, validation, selection.
 - **Request review** (drawer and full page):
   - **Compound component**: `RequestReview` loads the request and owns the decision flow; `RequestReview.Details` and `RequestReview.Actions` read it from context and go wherever a screen needs them (drawer body and footer, page header).
   - **Logic apart from look**: `DecisionDialog` and `BulkDecisionDialog` hold the rules, the call and the error handling; both render one shared `DecisionFormDialog`.
   - **State from the mutation**: submitting, saved and "not saved" come from TanStack's mutation; only the draft, its validation and a `409` conflict are local.
   - **One rules seam**: inline validation comes from `shared/rules.ts`, mirroring the server's rules.
-- **State**:
-  - URL — filters, search, sort, page, open request: bookmarkable, survives reload and Back/Forward.
-  - TanStack Query — server data and in-flight decisions; one invalidation after any decision.
-  - Component — draft justification, validation, selection.
 - **Design**:
-  - Quick views for one-click triage; search plus status, type and risk filters, all server-side.
-  - Server-side pagination; any filter or sort change goes back to page 1.
-  - Drawer to review and decide without leaving the queue; a full page at `/requests/:id` for direct links.
-  - Selection clears when the view changes, so bulk never touches rows you can't see.
   - A `409` reloads the record and says who decided it; the draft is kept and nothing false is shown.
+  - Server-side pagination; any filter or sort change goes back to page 1.
+  - Search plus status, type and risk filters, all server-side.
+  - Drawer to review and decide without leaving the queue; a full page at `/requests/:id` for direct links.
   - Keyboard operable, focus managed in dialogs, axe-checked components.
+  - Selection clears when the view changes, so bulk never touches rows you can't see.
+  - Quick views (all pending, then by risk) for one-click triage.
+- **Structure**: lazy-loaded routes (queue, detail, profile), each laid out like a core component: `Page.tsx`, `.types.ts`, `.module.css`, `.test.tsx`, one `api.ts` and `utils.ts`, then `hooks/`, `config/`, `components/` (one component per folder).
 
 ## Interpretations
 
