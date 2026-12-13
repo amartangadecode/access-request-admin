@@ -1,0 +1,6 @@
+@layer app {
+  .outcome {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+}

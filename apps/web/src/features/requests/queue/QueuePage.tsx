@@ -1,9 +1,9 @@
-import { BulkActions } from './bulk/action/BulkActions';
-import { RequestDrawer } from './drawer/RequestDrawer';
-import { useRequestDrawer } from './drawer/useRequestDrawer';
-import { QueueHeader } from './header/QueueHeader';
-import { QueueTable } from './table/QueueTable';
-import { useQueue } from './table/hooks/useQueue';
+import { BulkActions } from './components/BulkActions';
+import { RequestDrawer } from './components/RequestDrawer';
+import { useRequestDrawer } from './hooks/useRequestDrawer';
+import { QueueHeader } from './components/QueueHeader';
+import { QueueTable } from './components/QueueTable';
+import { useQueue } from './hooks/useQueue';
 import styles from './QueuePage.module.css';
 
 /**

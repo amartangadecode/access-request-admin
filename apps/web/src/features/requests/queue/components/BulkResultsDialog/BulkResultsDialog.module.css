@@ -1,0 +1,68 @@
+@layer app {
+  .summary {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .heading {
+    margin-top: var(--space-4);
+    margin-bottom: var(--space-2);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1-5, 0.375rem);
+    max-height: 14rem;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    font-size: var(--font-size-sm);
+  }
+
+  /* ID · what it is · (reason), aligned in columns; wraps on narrow dialogs. */
+  .item {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    border-left: 3px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-subtle);
+
+    &[data-tone="success"] {
+      border-left-color: var(--color-success-fg);
+    }
+    &[data-tone="danger"] {
+      border-left-color: var(--color-danger-fg);
+    }
+  }
+
+  .id {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+  }
+
+  .what {
+    overflow-wrap: anywhere;
+  }
+
+  .muted {
+    color: var(--color-text-muted);
+  }
+
+  /* The reason sits under "what it is", in the danger color. */
+  .reason {
+    grid-column: 2;
+    color: var(--color-danger-fg);
+  }
+}

@@ -39,3 +39,21 @@ export const Default: Story = {
   args: { open: false, onClose: () => {}, title: '', closeLabel: 'Close' },
   render: () => <Demo />,
 };
+
+/** A submit in flight: the whole dialog is covered and can't be used or closed. */
+export const Busy: Story = {
+  args: {
+    open: true,
+    busy: true,
+    onClose: () => {},
+    title: 'Approve AR-20518',
+    closeLabel: 'Close',
+    children: <p>One justification is recorded on every selected request.</p>,
+    footer: (
+      <>
+        <Button>Cancel</Button>
+        <Button variant="primary">Approve</Button>
+      </>
+    ),
+  },
+};

@@ -6,7 +6,7 @@
 import { URGENCY, dueUrgency, type DueUrgency } from '@ping/core/date';
 import { humanize } from '@ping/core/format';
 import type { BadgeTone } from '@ping/core/primitives/Badge';
-import { isDecidable } from '@ping/access-requests-policy';
+import { isDecidable } from './rules';
 import {
   PRIORITY,
   REQUEST_STATUS,
@@ -15,26 +15,31 @@ import {
   type RequestStatus,
   type AccessRequest,
   type RequestType,
+  DECISION,
+  type DecisionValue,
 } from '@ping/api-client/access-requests';
 
-export const STATUS_LABEL: Record<RequestStatus, string> = {
+const STATUS_LABEL: Record<RequestStatus, string> = {
   [REQUEST_STATUS.PENDING]: 'Pending',
   [REQUEST_STATUS.APPROVED]: 'Approved',
   [REQUEST_STATUS.DENIED]: 'Denied',
   [REQUEST_STATUS.CANCELLED]: 'Cancelled',
 };
 
-export const STATUS_TONE: Record<RequestStatus, BadgeTone> = {
+const STATUS_TONE: Record<RequestStatus, BadgeTone> = {
   [REQUEST_STATUS.PENDING]: 'info',
   [REQUEST_STATUS.APPROVED]: 'success',
   [REQUEST_STATUS.DENIED]: 'danger',
   [REQUEST_STATUS.CANCELLED]: 'neutral',
 };
 
-export const TYPE_LABEL: Record<RequestType, string> = { [REQUEST_TYPE.GRANT]: 'Grant', [REQUEST_TYPE.REVOKE]: 'Revoke' };
+/** Button and title wording for each decision. */
+export const DECISION_VERB: Record<DecisionValue, string> = { [DECISION.APPROVE]: 'Approve', [DECISION.DENY]: 'Deny' };
 
-export const PRIORITY_LABEL: Record<Priority, string> = { [PRIORITY.LOW]: 'Low', [PRIORITY.NORMAL]: 'Normal', [PRIORITY.HIGH]: 'High' };
-export const PRIORITY_TONE: Record<Priority, BadgeTone> = {
+const TYPE_LABEL: Record<RequestType, string> = { [REQUEST_TYPE.GRANT]: 'Grant', [REQUEST_TYPE.REVOKE]: 'Revoke' };
+
+const PRIORITY_LABEL: Record<Priority, string> = { [PRIORITY.LOW]: 'Low', [PRIORITY.NORMAL]: 'Normal', [PRIORITY.HIGH]: 'High' };
+const PRIORITY_TONE: Record<Priority, BadgeTone> = {
   [PRIORITY.LOW]: 'neutral',
   [PRIORITY.NORMAL]: 'neutral',
   [PRIORITY.HIGH]: 'warning',
@@ -97,7 +102,7 @@ export const historyEventLabel = (event: string, outcome?: string): string =>
   event === 'DECIDED' && outcome ? statusLabel(outcome).toLowerCase() : (HISTORY_EVENT_LABEL[event] ?? humanize(event).toLowerCase());
 
 /** Days ahead (inclusive) that count as "due soon". */
-export const DUE_SOON_DAYS = 2;
+const DUE_SOON_DAYS = 2;
 
 /** A request's due-date urgency. Only pending requests can be overdue; decided or cancelled ones have none. */
 export const requestUrgency = (request: Pick<AccessRequest, 'dueDate' | 'status'>): DueUrgency | undefined =>

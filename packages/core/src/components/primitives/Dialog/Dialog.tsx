@@ -15,7 +15,8 @@ export function Dialog({
   children,
   footer,
   closeLabel,
-  dismissible = true,
+  dismissible: dismissibleProp = true,
+  busy = false,
   initialFocus,
 }: DialogProps): ReactNode {
   const ref = useRef<HTMLDialogElement>(null);
@@ -40,6 +41,9 @@ export function Dialog({
   // Unmounting while open must also hand focus back.
   useEffect(() => () => returnFocusTo.current?.focus(), []);
 
+  // Busy means nothing can be done, closing included.
+  const dismissible = dismissibleProp && !busy;
+
   const requestClose = () => {
     if (dismissible) onClose();
   };
@@ -54,6 +58,8 @@ export function Dialog({
     <dialog
       ref={ref}
       className={styles.dialog}
+      data-busy={busy || undefined}
+      aria-busy={busy || undefined}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onCancel={(event) => {

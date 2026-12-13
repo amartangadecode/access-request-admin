@@ -1,4 +1,3 @@
-import { decisionOutcome, isDecidable, normalizeJustification, validateDecision } from '@ping/access-requests-policy';
 import { MAX_BULK_ITEMS } from './constants';
 import {
   BULK_OUTCOME,
@@ -12,6 +11,7 @@ import {
   type DecisionValue,
 } from './contract/types';
 import { ApiFailure } from './errors';
+import { decisionOutcome, isDecidable, normalizeJustification, validateDecision } from './rules';
 import type { Store } from './store';
 
 export interface DecisionContext {

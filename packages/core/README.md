@@ -25,9 +25,9 @@ answer and a test enforces it (`test/architecture.test.ts`):
 - **Composite** components are composed from other core components.
 - Core imports nothing from the rest of the workspace.
 
-| Primitives                                                                                                                             | Composite                                                                                                                                     |
-| -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Avatar, Badge, Breadcrumbs, Button, Chip, Dialog, Drawer, Input, Menu, PageLayout, Select, SideNav, Skeleton, Spinner, Table, TextArea | Filter (Input, Select, Button), Pagination (Button, Select), Header (Menu, Avatar), QueryTable (Filter, Table, Pagination, Skeleton, Spinner) |
+| Primitives                                                                                                                             | Composite                                                                                                              |
+| -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Avatar, Badge, Breadcrumbs, Button, Chip, Dialog, Drawer, Input, Menu, PageLayout, Select, SideNav, Skeleton, Spinner, Table, TextArea | Filter (Input, Select, Button), Pagination (Button, Select), QueryTable (Filter, Table, Pagination, Skeleton, Spinner) |
 
 PageLayout is a primitive: it takes the header and sidebar as slots and
 imports no core component itself.

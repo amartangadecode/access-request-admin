@@ -25,14 +25,15 @@ export const test = base.extend<Fixtures>({
   consoleGuard: [
     async ({ page, allowHttpErrors }, use) => {
       const errors: string[] = [];
+      // Errors, warnings and stray logs all fail the test: the console must stay clean.
       page.on('console', (message) => {
-        if (message.type() !== 'error') return;
+        if (!['error', 'warning', 'log'].includes(message.type())) return;
         if (allowHttpErrors && message.text().startsWith('Failed to load resource')) return;
         errors.push(message.text());
       });
       page.on('pageerror', (error) => errors.push(error.message));
       await use();
-      expect(errors, 'console errors').toEqual([]);
+      expect(errors, 'console messages').toEqual([]);
     },
     { auto: true },
   ],

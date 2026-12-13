@@ -1,7 +1,7 @@
 import { expect, listRequests, results, test } from './fixtures';
 
 test.describe('queue', () => {
-  test('opens on the triage default: pending, most urgent first, 10 per page, clean URL', async ({ page, api }) => {
+  test('opens on the triage default: pending, most urgent first, 25 per page, clean URL', async ({ page, api }) => {
     const { total } = await listRequests(api, 'status=PENDING');
     await page.goto('/requests');
     await expect(page.getByRole('heading', { level: 1, name: 'Access requests' })).toBeVisible();
@@ -9,7 +9,7 @@ test.describe('queue', () => {
     await expect(page.getByRole('combobox', { name: 'Status' })).toHaveValue('PENDING');
     await expect(results(page)).toHaveText(`${total} requests`);
     await expect(page.getByRole('columnheader', { name: 'Due' })).toHaveAttribute('aria-sort', 'ascending');
-    await expect(page.getByRole('row')).toHaveCount(Math.min(total, 10) + 1);
+    await expect(page.getByRole('row')).toHaveCount(Math.min(total, 25) + 1);
     expect(new URL(page.url()).search).toBe('');
   });
 
@@ -54,11 +54,11 @@ test.describe('queue', () => {
     await page.goto('/requests?status=');
     await page.getByRole('button', { name: 'Next page' }).click();
     await expect(page).toHaveURL(/page=2/);
-    await expect(page.getByText(`11–20 of ${total}`)).toBeVisible();
-    await page.getByRole('combobox', { name: 'Rows per page' }).selectOption('25');
-    await expect(page).toHaveURL(/pageSize=25/);
+    await expect(page.getByText(`26–${Math.min(total, 50)} of ${total}`)).toBeVisible();
+    await page.getByRole('combobox', { name: 'Rows per page' }).selectOption('10');
+    await expect(page).toHaveURL(/pageSize=10/);
     expect(page.url()).not.toMatch(/[?&]page=/);
-    await expect(page.getByRole('row')).toHaveCount(Math.min(total, 25) + 1);
+    await expect(page.getByRole('row')).toHaveCount(Math.min(total, 10) + 1);
   });
 
   test('a quick view applies its filters and becomes the active view', async ({ page }) => {
