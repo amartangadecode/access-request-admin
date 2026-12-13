@@ -1,6 +1,4 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { fn } from 'storybook/test';
-import { Header } from '../../composite/Header/Header';
 import { SideNav } from '../SideNav/SideNav';
 import { PageLayout } from './PageLayout';
 
@@ -10,14 +8,8 @@ const meta = {
   parameters: { layout: 'fullscreen' },
   args: {
     skipLinkLabel: 'Skip to main content',
-    header: (
-      <Header
-        appName="Ping Governance"
-        homeHref="#"
-        user={{ name: 'Jordan Lee' }}
-        userMenuItems={[{ id: 'sign-out', label: 'Sign out', onSelect: fn() }]}
-      />
-    ),
+    // Slots: the app decides what fills the header and the sidebar.
+    header: <div style={{ padding: 'var(--space-3) var(--space-6)', borderBottom: '1px solid var(--color-border)' }}>Ping Governance</div>,
     sidebar: (
       <SideNav
         label="Main"
