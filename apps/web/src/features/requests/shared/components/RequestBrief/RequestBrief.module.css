@@ -1,0 +1,25 @@
+@layer app {
+  /* ID · what · risk; wraps rather than truncating, so nothing is hidden. */
+  .brief {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+    align-items: baseline;
+    column-gap: var(--space-3);
+    row-gap: var(--space-1);
+    font-size: var(--font-size-sm);
+  }
+
+  .id {
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-xs);
+    text-transform: uppercase;
+  }
+
+  .what {
+    overflow-wrap: anywhere;
+  }
+
+  .muted {
+    color: var(--color-text-muted);
+  }
+}

@@ -6,8 +6,6 @@ import { EMPTY, formatDate, orEmpty } from '@ping/core/format';
 import {
   priorityLabel,
   priorityTone,
-  riskFlagLabel,
-  riskFlagTone,
   statusLabel,
   statusTone,
   typeLabel,
@@ -15,6 +13,7 @@ import {
   URGENCY_LABEL,
   URGENCY_TONE,
 } from '../../shared/mappers';
+import { RiskBadges } from '../../shared/components/RiskBadges';
 import styles from './queueColumns.module.css';
 
 interface ColumnDeps {
@@ -86,18 +85,7 @@ export function queueColumns({ hrefFor, onOpen }: ColumnDeps): Column<AccessRequ
       id: 'risk',
       header: 'Risk',
       width: '9.5rem',
-      cell: (r) =>
-        r.riskFlags?.length ? (
-          <div className={styles.badges}>
-            {r.riskFlags.map((flag) => (
-              <Badge key={flag} tone={riskFlagTone(flag)}>
-                {riskFlagLabel(flag)}
-              </Badge>
-            ))}
-          </div>
-        ) : (
-          <span className={styles.secondary}>{EMPTY}</span>
-        ),
+      cell: (r) => <RiskBadges flags={r.riskFlags} empty={<span className={styles.secondary}>{EMPTY}</span>} />,
     },
     {
       id: SORT_KEY.dueDate,

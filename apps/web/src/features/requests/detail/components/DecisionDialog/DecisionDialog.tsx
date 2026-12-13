@@ -8,6 +8,7 @@ import { DECISION_VERB } from '../../../shared/mappers';
 import type { ConflictKind } from '../../RequestDetailPage.types';
 import { conflictAlert, conflictKind, failureMessage, isConflict } from '../../utils';
 import type { DecisionDialogProps } from './DecisionDialog.types';
+import { RiskIssues } from '../RiskIssues';
 import styles from './DecisionDialog.module.css';
 
 /**
@@ -85,6 +86,7 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
       onSubmit={submit}
       onClose={onClose}
     >
+      <RiskIssues request={request} />
       {alert && (
         <DecisionAlert tone={alert.tone} title={alert.title}>
           {alert.message}

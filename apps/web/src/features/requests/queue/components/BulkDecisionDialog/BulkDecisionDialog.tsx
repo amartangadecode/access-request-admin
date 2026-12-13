@@ -7,9 +7,8 @@ import { DECISION_VERB } from '../../../shared/mappers';
 import { BulkResultsDialog } from '../BulkResultsDialog';
 import { bulkJustificationError, bulkNeedsJustification } from '../../utils';
 import type { BulkDecisionDialogProps } from './BulkDecisionDialog.types';
+import { RequestBrief } from '../../../shared/components/RequestBrief';
 import styles from './BulkDecisionDialog.module.css';
-
-const MAX_LISTED = 8;
 
 /**
  * One justification, one decision, many requests. The steps follow the
@@ -61,13 +60,13 @@ export function BulkDecisionDialog({ requests, decision, onClose, onResults }: B
       onSubmit={submit}
       onClose={onClose}
     >
-      <ul className={styles.ids} aria-label={`Selected ${noun}`}>
-        {requests.slice(0, MAX_LISTED).map((r) => (
-          <li key={r.requestId} className={styles.id}>
-            {r.requestId}
+      {/* Every selected request, so the reviewer sees exactly what they are deciding (scrolls when long). */}
+      <ul className={styles.list} aria-label={`Selected ${noun}`}>
+        {requests.map((r) => (
+          <li key={r.requestId} className={styles.item}>
+            <RequestBrief request={r} />
           </li>
         ))}
-        {count > MAX_LISTED && <li className={styles.id}>+{count - MAX_LISTED} more</li>}
       </ul>
     </DecisionFormDialog>
   );

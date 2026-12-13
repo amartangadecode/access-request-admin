@@ -38,10 +38,4 @@
     color: var(--color-text-muted);
     font-size: var(--font-size-xs);
   }
-
-  .badges {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-  }
 }

@@ -13,7 +13,6 @@ import {
   requestUrgency,
   riskFlagDescription,
   riskFlagLabel,
-  riskFlagTone,
   statusLabel,
   statusTone,
   typeLabel,
@@ -23,6 +22,7 @@ import {
 import type { RequestHandle } from '../../RequestDetailPage.types';
 import { ActivityIcon, CalendarIcon, ClockIcon, ManagerIcon, NoteIcon, PersonIcon, PriorityIcon, ShieldIcon, StatusIcon } from './icons';
 import type { HeadingLevel, RequestContentProps } from './RequestDetail.types';
+import { RiskBadges } from '../../../shared/components/RiskBadges';
 import styles from './RequestDetail.module.css';
 
 /*
@@ -135,15 +135,7 @@ function Properties({ request }: { request: AccessRequest }) {
         {orEmpty(request.requester.manager)}
       </Prop>
       <Prop icon={<ShieldIcon />} label="Risk">
-        {flags.length === 0 ? (
-          <span className={styles.muted}>No risk flags</span>
-        ) : (
-          flags.map((flag) => (
-            <Badge key={flag} tone={riskFlagTone(flag)}>
-              {riskFlagLabel(flag)}
-            </Badge>
-          ))
-        )}
+        <RiskBadges flags={flags} empty={<span className={styles.muted}>No risk flags</span>} />
       </Prop>
     </dl>
   );
