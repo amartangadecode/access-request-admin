@@ -1,4 +1,4 @@
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode } from 'react';
 
 export interface DecisionFormDialogProps {
   title: ReactNode;
@@ -8,19 +8,17 @@ export interface DecisionFormDialogProps {
 
   justification: string;
   onJustificationChange: (value: string) => void;
-  /** The justification field, e.g. to focus it after a validation error. */
-  fieldRef?: RefObject<HTMLTextAreaElement | null>;
   fieldDescription: string;
   required: boolean;
+  /** Shown under the field; the field takes focus whenever a new error appears. */
   fieldError?: string;
-  /** Freeze the draft without hiding it (e.g. the request was decided by someone else). */
-  readOnly?: boolean;
 
   submitting: boolean;
+  /** The submit button's label; it reads "Try again" while there is a failure. */
   submitLabel: string;
   /** Why the last submit didn't land; shown as an alert above the field. */
   failure?: ReactNode;
-  /** Only a Close button: nothing more can be submitted. */
+  /** Nothing more can be submitted: only a Close button, and the draft stays visible but read-only. */
   closeOnly?: boolean;
   onSubmit: () => void;
   onClose: () => void;

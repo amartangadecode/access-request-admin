@@ -1,6 +1,6 @@
 import { ERROR_CODE, isAccessRequestsError } from '@ping/api-client/access-requests';
 import { normalizeJustification, isJustificationRequired, validateDecision } from '../../../shared/rules';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useDecideRequest } from '../../api';
 import { DecisionAlert } from '../../../shared/components/DecisionAlert';
 import { DecisionFormDialog } from '../../../shared/components/DecisionFormDialog';
@@ -21,7 +21,6 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
   const [justification, setJustification] = useState('');
   const [fieldError, setFieldError] = useState<string>();
   const [conflict, setConflict] = useState<ConflictKind>();
-  const fieldRef = useRef<HTMLTextAreaElement>(null);
 
   const required = isJustificationRequired(decision, request);
   const alert = conflict && conflictAlert(conflict, request);
@@ -31,18 +30,13 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
   // Conflicts and 422s have their own messages; anything else is "not saved".
   const failed = decide.isError && !isConflict(errorCode) && errorCode !== ERROR_CODE.JUSTIFICATION_REQUIRED;
 
-  const invalid = (message: string) => {
-    setFieldError(message);
-    fieldRef.current?.focus();
-  };
-
   const submit = async () => {
     if (finalConflict) return;
 
     // Mirror the server's rule so the reviewer is blocked before any request.
     const validation = validateDecision({ decision, justification }, request);
     if (!validation.ok) {
-      invalid(validation.message);
+      setFieldError(validation.message);
       return;
     }
 
@@ -56,7 +50,7 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
       onDecided(updated);
     } catch (error) {
       if (!isAccessRequestsError(error)) return;
-      if (error.code === ERROR_CODE.JUSTIFICATION_REQUIRED) invalid(error.message);
+      if (error.code === ERROR_CODE.JUSTIFICATION_REQUIRED) setFieldError(error.message);
       // Show the reviewer the current state, then explain what happened.
       if (isConflict(error.code)) setConflict(conflictKind(error.code, await refresh()));
     }
@@ -75,13 +69,11 @@ export function DecisionDialog({ request, decision, onClose, onDecided, refresh 
         setJustification(value);
         setFieldError(undefined);
       }}
-      fieldRef={fieldRef}
       fieldDescription="Recorded in the audit trail."
       required={required}
       fieldError={fieldError}
-      readOnly={finalConflict}
       submitting={submitting}
-      submitLabel={failed ? 'Try again' : DECISION_VERB[decision]}
+      submitLabel={DECISION_VERB[decision]}
       failure={
         failed && (
           <DecisionAlert tone="danger" title="Your decision was not saved.">

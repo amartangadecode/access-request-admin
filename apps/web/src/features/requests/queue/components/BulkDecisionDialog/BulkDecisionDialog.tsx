@@ -1,7 +1,7 @@
 import { normalizeJustification } from '../../../shared/rules';
 import { Button } from '@ping/core/primitives/Button';
 import { Dialog } from '@ping/core/primitives/Dialog';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { useBulkDecide } from '../../api';
 import { DecisionAlert } from '../../../shared/components/DecisionAlert';
 import { DecisionFormDialog } from '../../../shared/components/DecisionFormDialog';
@@ -22,7 +22,6 @@ export function BulkDecisionDialog({ requests, decision, onClose, onResults }: B
   const bulkDecide = useBulkDecide();
   const [justification, setJustification] = useState('');
   const [fieldError, setFieldError] = useState<string>();
-  const fieldRef = useRef<HTMLTextAreaElement>(null);
 
   const { isPending: submitting, isError: failed, data } = bulkDecide;
   const required = bulkNeedsJustification(decision, requests);
@@ -33,7 +32,6 @@ export function BulkDecisionDialog({ requests, decision, onClose, onResults }: B
     const error = bulkJustificationError(decision, requests, justification);
     if (error) {
       setFieldError(error);
-      fieldRef.current?.focus();
       return;
     }
     bulkDecide.mutate(
@@ -72,12 +70,11 @@ export function BulkDecisionDialog({ requests, decision, onClose, onResults }: B
         setJustification(value);
         setFieldError(undefined);
       }}
-      fieldRef={fieldRef}
       fieldDescription="One justification is recorded on every selected request."
       required={required}
       fieldError={fieldError}
       submitting={submitting}
-      submitLabel={failed ? 'Try again' : `${DECISION_VERB[decision]} ${count}`}
+      submitLabel={`${DECISION_VERB[decision]} ${count}`}
       failure={failed && <DecisionAlert tone="danger">Nothing was saved. Check your connection and try again.</DecisionAlert>}
       onSubmit={submit}
       onClose={onClose}

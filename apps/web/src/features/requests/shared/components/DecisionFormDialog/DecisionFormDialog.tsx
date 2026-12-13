@@ -1,7 +1,7 @@
 import { Button } from '@ping/core/primitives/Button';
 import { Dialog } from '@ping/core/primitives/Dialog';
 import { TextArea } from '@ping/core/primitives/TextArea';
-import { useId, useRef, type FormEvent } from 'react';
+import { type FormEvent, useEffect, useId, useRef } from 'react';
 import type { DecisionFormDialogProps } from './DecisionFormDialog.types';
 import styles from './DecisionFormDialog.module.css';
 
@@ -13,8 +13,12 @@ import styles from './DecisionFormDialog.module.css';
 export function DecisionFormDialog(props: DecisionFormDialogProps) {
   const { title, description, children, submitting, closeOnly, failure, onClose } = props;
   const formId = useId();
-  const ownFieldRef = useRef<HTMLTextAreaElement>(null);
-  const fieldRef = props.fieldRef ?? ownFieldRef;
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+
+  // A new validation error (inline or a 422) sends the reviewer to the field.
+  useEffect(() => {
+    if (props.fieldError) fieldRef.current?.focus();
+  }, [props.fieldError]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -41,7 +45,7 @@ export function DecisionFormDialog(props: DecisionFormDialogProps) {
               Cancel
             </Button>
             <Button variant="primary" type="submit" form={formId} disabled={submitting} aria-busy={submitting}>
-              {props.submitLabel}
+              {failure ? 'Try again' : props.submitLabel}
             </Button>
           </>
         )
@@ -57,7 +61,7 @@ export function DecisionFormDialog(props: DecisionFormDialogProps) {
           value={props.justification}
           onChange={(e) => props.onJustificationChange(e.target.value)}
           error={props.fieldError}
-          readOnly={props.readOnly || submitting}
+          readOnly={closeOnly || submitting}
           aria-required={props.required}
           rows={4}
         />
